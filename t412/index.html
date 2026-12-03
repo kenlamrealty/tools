@@ -627,6 +627,11 @@ try{ if(localStorage.getItem('kl_lang')==='vi') lang='vi'; }catch(e){}
 const $=id=>document.getElementById(id);
 const tr=k=>I18N[lang][k];
 const fmt=(s,o)=>String(s).replace(/\{(\w+)\}/g,(m,k)=>o&&o[k]!=null?o[k]:m);
+const NA=s=>String(s).replace(/Tỵ/g,'Ti').replace(/TỴ/g,'TI').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D'); /* tiếng Anh: tên can chi, sao, cung viết không dấu; Tỵ viết Ti để khỏi lẫn với Tý */
+const cx=s=>lang==='en'?NA(s):s;
+const he=e=>lang==='en'?HANH_EN[e]:HANH_VI[e];
+const TIET_EN={'Lập Xuân':'Start of Spring','Kinh Trập':'Awakening of Insects','Thanh Minh':'Clear and Bright','Lập Hạ':'Start of Summer','Mang Chủng':'Grain in Ear','Tiểu Thử':'Minor Heat','Lập Thu':'Start of Autumn','Bạch Lộ':'White Dew','Hàn Lộ':'Cold Dew','Lập Đông':'Start of Winter','Đại Tuyết':'Major Snow','Tiểu Hàn':'Minor Cold'}; /* tên tiết bằng tiếng Anh, chỉ để chú thích */
+const tietTxt=n=>lang==='en'?NA(n)+' ('+TIET_EN[n]+')':n;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const DECL=12.7; /* độ lệch từ thiên Đông, San Jose, NOAA WMM2025 tính cho 11/2026 (Oakland 12.8, Gilroy 12.5). Hướng từ = hướng thật − DECL */
 const UPDATED='16/11/2026';
@@ -646,7 +651,7 @@ const I18N_COMMON={
  en:{b_email:'Email me the result',b_sms:'Ask Ken',b_video:'Watch the 15-second video',ns_h:'Next steps',
   f_title:'Email this result',f_sub:'Ken can review it with you before you buy or remodel. Nothing else.',f_name:'Name',f_phone:'Phone (optional)',f_send:'Send',
   f_ok:"Your email app should be open. Press Send and you are done.",f_or:'Or text:',f_copy:'Copy',ft_read:'Read more:',ft_vid:'Real estate video',
-  ft_src:'Sources:',src_date:'(checked 16/11/2026)',ft_upd:'Updated',ft_all:'All tools',lang:'Tiếng Việt',myth_k:'A common misunderstanding:',ref:'Cultural reference'}
+  ft_src:'Sources:',src_date:'(checked Nov 16, 2026)',ft_upd:'Updated',ft_all:'All tools',lang:'Tiếng Việt',myth_k:'A common misunderstanding:',ref:'Cultural reference'}
 };
 function mergeI18N(o){for(const l of ['vi','en'])o[l]=Object.assign({},I18N_COMMON[l],o[l]);return o}
 
@@ -663,7 +668,7 @@ const STAR_SHORT={1:{vi:'tốt: sự nghiệp, quý nhân',en:'favorable: career
  4:{vi:'học hành, đào hoa',en:'study, romance'},5:{vi:'kỵ nhất năm',en:'most avoided star'},6:{vi:'quý nhân, quyền hành',en:'mentors, authority'},
  7:{vi:'trộm, tiểu nhân',en:'theft, betrayal'},8:{vi:'tài lộc, nhà đất',en:'wealth, real estate'},9:{vi:'vượng nhất vận 9: hỷ sự',en:'strongest in Period 9: happy events'}};
 const I18N=mergeI18N({
- vi:{title:'Năm nay sửa nhà, hướng nào nên để yên?',sub:'Chọn năm và tháng để xem sao năm, sao tháng bay đến đâu, và hướng nào trong nhà nên tránh đập phá, đào móng. Tham khảo văn hóa, không phải lời khuyên tài chính hay pháp lý.',
+ vi:{upd_d:'16/11/2026',doc_t:'Sao Năm Sửa Nhà · Ken Lam Tools',doc_d:'Xem sao năm và sao tháng 2027 (Đinh Mùi, 9 nhập trung) và 2026–2028: Ngũ Hoàng, Nhị Hắc, Tam Sát, Thái Tuế, Tuế Phá nằm ở hướng nào, và khi sửa nhà nên tránh hướng nào. Tham khảo văn hóa.',vid_al:'Video hướng dẫn',title:'Năm nay sửa nhà, hướng nào nên để yên?',sub:'Chọn năm và tháng để xem sao năm, sao tháng bay đến đâu, và hướng nào trong nhà nên tránh đập phá, đào móng. Tham khảo văn hóa, không phải lời khuyên tài chính hay pháp lý.',
   l_yr:'Năm phong thủy',l_mon:'Tháng',l_dir:'Hướng định sửa hoặc đào ',l_dir_s:'(không bắt buộc)',dir_hint:'Hướng tính từ giữa nhà. Đứng ở giữa nhà, cầm la bàn (công cụ T406) để xác định.',
   all:'Cả năm',none:'Chưa chọn',lx:'Năm {y} {cc} bắt đầu từ tiết Lập Xuân: <b>{t}</b> (giờ California). Kết thúc vào Lập Xuân năm sau: {t2}.',
   r_k:'Năm {y} · tham khảo văn hóa',top:'{n} nhập giữa',sub2:'Năm {cc}. Ngũ Hoàng ở <b>{nh}</b>, Tam Sát ở <b>{ts}</b>.',
@@ -694,40 +699,40 @@ const I18N=mergeI18N({
   sms:'Chào Ken, tôi xem sao năm {y} trên tools.kenlamrealty.com. Định sửa hướng {dir}: {badge}. Tôi muốn hỏi thêm.',
   subj:'Sao năm {y}, sửa nhà: {n}',
   body:'Tên: {n}\nEmail: {e}\nPhone: {ph}\n\nNăm {y} ({cc}), bắt đầu Lập Xuân {lx}\nNgũ Hoàng: {nh} · Nhị Hắc: {nh2} · Tam Sát: {ts}\nThái Tuế: {tt} · Tuế Phá: {tp}\nTháng: {mon} · Ngũ Hoàng tháng: {mnh}\nHướng định sửa: {dir} → {badge}\n\nGửi từ công cụ T412 tools.kenlamrealty.com (tham khảo văn hóa)'},
- en:{title:'Remodeling this year? Which side to leave undisturbed',sub:'Choose the year and month to see where the annual and monthly flying stars fall, and which side of the house is best left alone for digging or demolition. Cultural reference, not financial or legal advice.',
+ en:{upd_d:'Nov 16, 2026',doc_t:'Annual Stars for Remodeling · Ken Lam Tools',doc_d:'See the annual and monthly flying stars for 2027 (Dinh Mui, star 9 in the center) and 2026–2028: where Ngu Hoang (star 5), Nhi Hac (star 2), Tam Sat, Thai Tue and Tue Pha sit, and which side to leave undisturbed when you remodel. Cultural reference.',vid_al:'How-to video',title:'Remodeling this year? Which side to leave undisturbed',sub:'Choose the year and month to see where the annual and monthly flying stars fall, and which side of the house is best left alone for digging or demolition. Cultural reference, not financial or legal advice.',
   l_yr:'Feng shui year',l_mon:'Month',l_dir:'Side you plan to work on ',l_dir_s:'(optional)',dir_hint:'Side = direction measured from the center of the house. Stand in the middle of the house with a compass (tool T406).',
-  all:'Whole year',none:'Not picked',lx:'Year {y} {cc} begins at Lập Xuân: <b>{t}</b> (California time). It ends at the next Lập Xuân: {t2}.',
-  r_k:'Year {y} · cultural reference',top:'{n} in the center',sub2:'{cc} year. Ngũ Hoàng is <b>{nh}</b>, Tam Sát is <b>{ts}</b>.',
-  ln_nh:'Ngũ Hoàng (star 5)',ln_nh2:'Nhị Hắc (star 2, illness)',ln_ts:'Tam Sát (3 Killings)',ln_tt:'Thái Tuế (Grand Duke)',ln_tp:'Tuế Phá (Year Breaker)',ln_mnh:'Ngũ Hoàng this month',
+  all:'Whole year',none:'Not picked',lx:'Year {y} {cc} begins at Lap Xuan: <b>{t}</b> (California time). It ends at the next Lap Xuan: {t2}.',
+  r_k:'Year {y} · cultural reference',top:'{n} in the center',sub2:'{cc} year. Ngu Hoang is <b>{nh}</b>, Tam Sat is <b>{ts}</b>.',
+  ln_nh:'Ngu Hoang (star 5)',ln_nh2:'Nhi Hac (star 2, illness)',ln_ts:'Tam Sat (3 Killings)',ln_tt:'Thai Tue (Grand Duke)',ln_tp:'Tue Pha (Year Breaker)',ln_mnh:'Ngu Hoang this month',
   d_nh:'the most avoided star of the year; best to avoid groundbreaking',d_nh2:'illness star, be careful',d_ts:'best to avoid digging or demolition',d_tt:'no demolition, and do not sit facing it',d_tp:'opposite the Grand Duke; also best avoided',d_mnh:'extra caution this month',
   b_no:'Better avoided',b_mid:'Be careful',b_ok:'OK',
   bd_no:'<b>{d}</b>: {why}. Move the work to another year or month, or do other parts of the job first.',bd_mid:'<b>{d}</b>: {why}. Workable; keep it contained and brief.',bd_ok:'<b>{d}</b>: no major unfavorable star this year or month. Still choose a favorable start date.',
-  why_nh:'annual Ngũ Hoàng',why_mnh:'monthly Ngũ Hoàng',why_ts:'Tam Sát',why_tt:'Thái Tuế',why_tp:'Tuế Phá',why_nh2:'annual Nhị Hắc',why_mnh2:'monthly Nhị Hắc',
+  why_nh:'annual Ngu Hoang',why_mnh:'monthly Ngu Hoang',why_ts:'Tam Sat',why_tt:'Thai Tue',why_tp:'Tue Pha',why_nh2:'annual Nhi Hac',why_mnh2:'monthly Nhi Hac',
   grid_h:'Annual star chart (South on top)',grid_hint:'South is on top, as in Vietnamese feng shui books. Large number = annual star. Small number at top right = monthly star.',
   gkey:'<span><b>Large</b> annual star</span><span><b>Small</b> monthly star</span><span><b>Orange edge</b> avoid groundbreaking</span><span><b>Gold box</b> favorable star 9/8/1</span>',
-  c_center:'Center',t_nh:'Ngũ Hoàng',t_nh2:'Nhị Hắc',t_ts:'Tam Sát',t_tt:'Thái Tuế',t_tp:'Tuế Phá',
-  myth:'Ngũ Hoàng does not mean you cannot live there. A bedroom on that side can be used normally. Simply avoid demolition, drilling and digging there during the year. Many practitioners consider small repairs and interior paint acceptable.',
+  c_center:'Center',t_nh:'Ngu Hoang',t_nh2:'Nhi Hac',t_ts:'Tam Sat',t_tt:'Thai Tue',t_tp:'Tue Pha',
+  myth:'Ngu Hoang does not mean you cannot live there. A bedroom on that side can be used normally. Simply avoid demolition, drilling and digging there during the year. Many practitioners consider small repairs and interior paint acceptable.',
   adv_h:'What to do',
-  a1:'Avoid wall demolition, digging or concrete work in the <b>{nh}</b> (Ngũ Hoàng) and <b>{ts}</b> (Tam Sát) this year.',
-  a2:'Thái Tuế is <b>{tt}</b>, Tuế Phá is <b>{tp}</b>: leave those undisturbed as well. The traditional saying: you may sit with your back to the Grand Duke, but not facing him.',
-  a3:'Must work on an unfavorable side? Start from a favorable side and work across, or move the work to a month when the monthly Ngũ Hoàng is elsewhere.',
+  a1:'Avoid wall demolition, digging or concrete work in the <b>{nh}</b> (Ngu Hoang) and <b>{ts}</b> (Tam Sat) this year.',
+  a2:'Thai Tue is <b>{tt}</b>, Tue Pha is <b>{tp}</b>: leave those undisturbed as well. The traditional saying: you may sit with your back to the Grand Duke, but not facing him.',
+  a3:'Must work on an unfavorable side? Start from a favorable side and work across, or move the work to a month when the monthly Ngu Hoang is elsewhere.',
   a4:'Exterior work (roof, landscaping) is also measured from the center of the house.',
-  rem_note:'<b>Folk remedies, not required:</b> a six-rod metal wind chime or a brass gourd (hồ lô) on the Ngũ Hoàng or Nhị Hắc side; a glass of salt water (changed monthly); avoid red and earthy yellow there. Tam Sát: a Kỳ Lân or Tỳ Hưu set. Some practitioners say none of this is needed and that leaving the side undisturbed is enough.',
-  mon_h:'12 feng shui months',mon_hint:'Each month begins at a solar term (tiết), shown in California time. Ngũ Hoàng moves every month.',
-  th_m:'Month',th_s:'Starts',th_c:'Center',th_5:'Ngũ Hoàng',th_n:'Note',mname:'{z} month',
+  rem_note:'<b>Folk remedies, not required:</b> a six-rod metal wind chime or a brass gourd (ho lo) on the Ngu Hoang or Nhi Hac side; a glass of salt water (changed monthly); avoid red and earthy yellow there. Tam Sat: a Ky Lan or Ty Huu set. Some practitioners say none of this is needed and that leaving the side undisturbed is enough.',
+  mon_h:'12 feng shui months',mon_hint:'Each month begins at a solar term (tiet), shown in California time. Ngu Hoang moves every month.',
+  th_m:'Month',th_s:'Starts',th_c:'Center',th_5:'Ngu Hoang',th_n:'Note',mname:'{z} month',
   n_dbl:'Double month: every monthly star equals the annual star (5 on 5 in the {d}). The 2027 books advise postponing major work and moves.',n_on:'monthly 5 lands on {w}',n_52:'5 on 2 in the {d}: health-sensitive',n_25:'2 on 5 in the {d}',
-  y27_h:'2027, year of the Fire Goat — summary',y27:'<b>9 in the center</b> (Cửu Tử, the strongest star of Period 9). Ngũ Hoàng <b>North</b> · Nhị Hắc <b>West</b> (with Tam Sát) · Thái Tuế <b>Southwest, Mùi mountain 202.5–217.5°</b> · Tuế Phá <b>Northeast, Sửu mountain 22.5–37.5°</b> · Tam Sát <b>West</b> (Thân, Dậu, Tuất). The year begins at Lập Xuân <b>Feb 3, 2027, 5:46 PM PST</b> (already Feb 4 in Vietnam). Monthly center stars 2027 (Dần → Sửu): 5, 4, 3, 2, 1, 9, 8, 7, 6, 5, 4, 3.',
-  y27b:'Both 2027 books Ken read flag the same points: the Mùi month (Jul 7–Aug 6, 2027) is a “double month”, so postpone demolition and digging; in the Thìn and Sửu months a 5 sits on the 2 in the West, right where Tam Sát is. For a full room-by-room 2027 home map: T417.',
+  y27_h:'2027, year of the Fire Goat — summary',y27:'<b>9 in the center</b> (Cuu Tu, the strongest star of Period 9). Ngu Hoang <b>North</b> · Nhi Hac <b>West</b> (with Tam Sat) · Thai Tue <b>Southwest, Mui mountain 202.5–217.5°</b> · Tue Pha <b>Northeast, Suu mountain 22.5–37.5°</b> · Tam Sat <b>West</b> (Than, Dau, Tuat). The year begins at Lap Xuan <b>Feb 3, 2027, 5:46 PM PST</b> (already Feb 4 in Vietnam). Monthly center stars 2027 (Dan → Suu): 5, 4, 3, 2, 1, 9, 8, 7, 6, 5, 4, 3.',
+  y27b:'Both 2027 books Ken read flag the same points: the Mui month (Jul 7–Aug 6, 2027) is a “double month”, so postpone demolition and digging; in the Thin and Suu months a 5 sits on the 2 in the West, right where Tam Sat is. For a full room-by-room 2027 home map: T417.',
   ns417:'See the full 2027 home map: which corners to use, which to leave alone.',ns417l:'Tool T417 · Your home in 2027',
-  ns1:'Choose a favorable day to break ground (động thổ).',ns1l:'Tool T408 · Good days to sign',ns2:'Get a rough cost estimate before you call contractors.',ns2l:'Tool T90 · Repair & remodel cost',ns3:'Check whether the job needs a city permit.',ns3l:'Tool T92 · Which jobs need a permit',ns200:'Make a remedy plan for the home: what to address first and what it costs.',ns200l:'Make a remedy plan for the home · Tool T404',
-  ft_lib:'Annual stars and remodeling',ft_est:'This is cultural reference, not financial or legal advice. Annual and monthly stars fly forward; the year begins at Lập Xuân. Tam Sát is shown as the full 45° sector, the common simplified approach. Folk remedies are tradition, not requirements.',
-  s3:'Skillon · monthly stars',s4:'fengshuied · Tam Sát',s5:'fengshuiweb · remedies',s6:'Sohu · 2026 Bính Ngọ',s7:'Báo Pháp Luật · star names',s0:'Trạch Nhật (Nguyễn Thành Phương) · Tam Sát, Thái Tuế, Tuế Phá 2027',
+  ns1:'Choose a favorable day to break ground (dong tho).',ns1l:'Tool T408 · Good days to sign',ns2:'Get a rough cost estimate before you call contractors.',ns2l:'Tool T90 · Repair & remodel cost',ns3:'Check whether the job needs a city permit.',ns3l:'Tool T92 · Which jobs need a permit',ns200:'Make a remedy plan for the home: what to address first and what it costs.',ns200l:'Make a remedy plan for the home · Tool T404',
+  ft_lib:'Annual stars and remodeling',ft_est:'This is cultural reference, not financial or legal advice. Annual and monthly stars fly forward; the year begins at Lap Xuan. Tam Sat is shown as the full 45° sector, the common simplified approach. Folk remedies are tradition, not requirements.',
+  s3:'Skillon · monthly stars',s4:'fengshuied · Tam Sat',s5:'fengshuiweb · remedies',s6:'Sohu · 2026 Binh Ngo',s7:'Bao Phap Luat · star names',s0:'Trach Nhat (Nguyen Thanh Phuong) · Tam Sat, Thai Tue, Tue Pha 2027',
   sms:'Hi Ken, I checked the {y} annual stars on tools.kenlamrealty.com. I am planning work on the {dir} side: {badge}. I have a question.',
   subj:'{y} annual stars, remodeling: {n}',
-  body:'Name: {n}\nEmail: {e}\nPhone: {ph}\n\nYear {y} ({cc}), starts Lập Xuân {lx}\nNgũ Hoàng: {nh} · Nhị Hắc: {nh2} · Tam Sát: {ts}\nThái Tuế: {tt} · Tuế Phá: {tp}\nMonth: {mon} · monthly Ngũ Hoàng: {mnh}\nSide to work on: {dir} → {badge}\n\nSent from tool T412 tools.kenlamrealty.com (cultural reference)'}
+  body:'Name: {n}\nEmail: {e}\nPhone: {ph}\n\nYear {y} ({cc}), starts Lap Xuan {lx}\nNgu Hoang: {nh} · Nhi Hac: {nh2} · Tam Sat: {ts}\nThai Tue: {tt} · Tue Pha: {tp}\nMonth: {mon} · monthly Ngu Hoang: {mnh}\nSide to work on: {dir} → {badge}\n\nSent from tool T412 tools.kenlamrealty.com (cultural reference)'}
 });
 const dirName=k=>lang==='vi'?DIR8_VI[k]:DIR_EN[k];
-const sonTxt=i=>{const s=sonInfo(i);return s.name+' ('+dirName(s.dir)+' '+(s.pos+1)+', '+mod(s.center-7.5,360)+'–'+mod(s.center+7.5,360)+'°)'};
+const sonTxt=i=>{const s=sonInfo(i);return cx(s.name)+' ('+dirName(s.dir)+' '+(s.pos+1)+', '+mod(s.center-7.5,360)+'–'+mod(s.center+7.5,360)+'°)'};
 let Y=2027, monSel=null, dirSel='';
 /* 12 tháng tiết của năm phong thủy y: Dần..Tý từ solarTerms(y), Sửu = Tiểu Hàn của y+1 */
 function fsMonths(y){const a=solarTerms(y).filter(t=>t.jet), b=solarTerms(y+1).filter(t=>t.jet);const L=a.slice(1).concat([b[0]]);
@@ -737,19 +742,19 @@ const nh2Of=g=>DIR_OF_PAL[+Object.keys(g).find(k=>g[k]===2)];
 /* mặc định: tháng đang ở hiện tại (nếu thuộc năm đang chọn) */
 function curMonth(y){const nowJD=Date.now()/864e5+2440587.5;const M=fsMonths(y);const m=M.find(x=>nowJD>=x.jd&&nowJD<x.end);return m?m.i:null}
 function fillSel(){const d=I18N[lang];const M=fsMonths(Y);
- let h='<option value="all">'+d.all+'</option>';M.forEach(m=>{h+='<option value="'+m.i+'">'+fmt(d.mname,{z:CHI[m.z]})+' · '+m.name+' · '+laTxt(jdToDateObj(m.jd),false)+'</option>'});
+ let h='<option value="all">'+d.all+'</option>';M.forEach(m=>{h+='<option value="'+m.i+'">'+fmt(d.mname,{z:cx(CHI[m.z])})+' · '+cx(m.name)+' · '+laTxt(jdToDateObj(m.jd),false)+'</option>'});
  $('mon').innerHTML=h;$('mon').value=monSel==null?'all':String(monSel);
  let g='<option value="">'+d.none+'</option>';DIR8.forEach(k=>g+='<option value="'+k+'">'+dirName(k)+'</option>');g+='<option value="C">'+d.c_center+'</option>';$('dir').innerHTML=g;$('dir').value=dirSel}
 function onLang(){fillSel()}
 /* lưu ý tháng (tính được cho mọi năm): tháng nhân đôi (sao tháng = sao năm), 5 tháng rơi vào Tam Sát/Thái Tuế/Tuế Phá, 5 chồng 2 */
 function monNote(ys,m,ttDir,tpDir){const d=I18N[lang],g=fly(m.star,true),m5=nhOf(g),out=[];
  if(m.star===ys.center) return '<b style="color:var(--warn)">'+fmt(d.n_dbl,{d:dirName(m5)})+'</b>';
- const w=[];if(m5===ys.tamSat)w.push('Tam Sát');if(m5===ttDir)w.push('Thái Tuế');if(m5===tpDir)w.push('Tuế Phá');if(w.length)out.push(fmt(d.n_on,{w:w.join(', ')+' ('+dirName(m5)+')'}));
+ const w=[];if(m5===ys.tamSat)w.push(cx('Tam Sát'));if(m5===ttDir)w.push(cx('Thái Tuế'));if(m5===tpDir)w.push(cx('Tuế Phá'));if(w.length)out.push(fmt(d.n_on,{w:w.join(', ')+' ('+dirName(m5)+')'}));
  if(m5===ys.nhiHac)out.push(fmt(d.n_52,{d:dirName(m5)}));
  const m2=nh2Of(g);if(m2===ys.nguHoang)out.push(fmt(d.n_25,{d:dirName(m2)}));
  return out.join(' · ')}
 function calc(){
-  const d=I18N[lang], ys=yearShas(Y), M=fsMonths(Y), cc=canChiY(Y);
+  const d=I18N[lang], ys=yearShas(Y), M=fsMonths(Y), cc=cx(canChiY(Y));
   const lx=solarTerms(Y).find(t=>t.name==='Lập Xuân'), lx2=solarTerms(Y+1).find(t=>t.name==='Lập Xuân');
   const lxT=laTxt(jdToDateObj(lx.jd),true);
   $('lxHint').innerHTML=fmt(d.lx,{y:Y,cc,t:lxT,t2:laTxt(jdToDateObj(lx2.jd),true)});
@@ -757,9 +762,9 @@ function calc(){
   const mo=monSel==null?null:M[monSel], mg=mo?fly(mo.star,true):null, mnh=mg?nhOf(mg):null, mnh2=mg?nh2Of(mg):null;
   $('rLines').innerHTML=[
    [d.ln_nh,dirName(ys.nguHoang),d.d_nh,'no'],[d.ln_nh2,dirName(ys.nhiHac),d.d_nh2,'mid'],[d.ln_ts,dirName(ys.tamSat),d.d_ts,'no'],
-   [d.ln_tt,sonTxt(ys.thaiTue),d.d_tt,'no'],[d.ln_tp,sonTxt(ys.tuePha),d.d_tp,'no']].concat(mo?[[d.ln_mnh+' ('+fmt(d.mname,{z:CHI[mo.z]})+')',dirName(mnh),d.d_mnh,'mid']]:[])
+   [d.ln_tt,sonTxt(ys.thaiTue),d.d_tt,'no'],[d.ln_tp,sonTxt(ys.tuePha),d.d_tp,'no']].concat(mo?[[d.ln_mnh+' ('+fmt(d.mname,{z:cx(CHI[mo.z])})+')',dirName(mnh),d.d_mnh,'mid']]:[])
    .map(r=>'<div class="line"><span class="n"><b>'+r[0]+'</b><br><small>'+r[2]+'</small></span><span class="a"><span class="chip '+r[3]+'">'+r[1]+'</span></span></div>').join('');
-  $('rTop').innerHTML=ys.center+' <small>'+fmt(d.top,{n:STAR9[ys.center]})+'</small>';
+  $('rTop').innerHTML=ys.center+' <small>'+fmt(d.top,{n:cx(STAR9[ys.center])})+'</small>';
   $('rSub').innerHTML=fmt(d.sub2,{cc,nh:dirName(ys.nguHoang),ts:dirName(ys.tamSat)});
   $('gkey').innerHTML=d.gkey; document.querySelector('[data-i="r_k"]').textContent=fmt(d.r_k,{y:Y});
   // lưới
@@ -776,7 +781,7 @@ function calc(){
     if(dirSel===ys.nguHoang)no.push(d.why_nh); if(dirSel===ys.tamSat)no.push(d.why_ts); if(dirSel===ttDir)no.push(d.why_tt); if(dirSel===tpDir)no.push(d.why_tp);
     if(mnh&&dirSel===mnh)no.push(d.why_mnh);
     if(dirSel===ys.nhiHac)mid.push(d.why_nh2); if(mnh2&&dirSel===mnh2)mid.push(d.why_mnh2);
-    if(!mo){M.forEach(m=>{if(nhOf(fly(m.star,true))===dirSel&&!mid.includes(d.why_mnh))mid.push(d.why_mnh+' ('+CHI[m.z]+')')})}
+    if(!mo){M.forEach(m=>{if(nhOf(fly(m.star,true))===dirSel&&!mid.includes(d.why_mnh))mid.push(d.why_mnh+' ('+cx(CHI[m.z])+')')})}
     const lvl=no.length?'no':(mid.length?'mid':'ok'), why=(no.concat(mid)).join(', ');
     const dn=dirSel==='C'?d.c_center:dirName(dirSel);
     bTxt=d['b_'+lvl];
@@ -787,11 +792,11 @@ function calc(){
   const nowJD=Date.now()/864e5+2440587.5;
   let t='<tr><th>'+d.th_m+'</th><th>'+d.th_s+'</th><th class="c">'+d.th_c+'</th><th>'+d.th_5+'</th><th>'+d.th_n+'</th></tr>';
   M.forEach(m=>{const cur=nowJD>=m.jd&&nowJD<m.end, sel=mo&&mo.i===m.i;
-    t+='<tr'+(cur||sel?' class="now"':'')+'><td><b>'+CHI[m.z]+'</b><br><small class="hint">'+m.name+'</small></td><td>'+laTxt(jdToDateObj(m.jd),true)+'</td><td class="c">'+m.star+'</td><td>'+dirName(nhOf(fly(m.star,true)))+'</td><td><small>'+monNote(ys,m,ttDir,tpDir)+'</small></td></tr>'});
+    t+='<tr'+(cur||sel?' class="now"':'')+'><td><b>'+cx(CHI[m.z])+'</b><br><small class="hint">'+tietTxt(m.name)+'</small></td><td>'+laTxt(jdToDateObj(m.jd),true)+'</td><td class="c">'+m.star+'</td><td>'+dirName(nhOf(fly(m.star,true)))+'</td><td><small>'+monNote(ys,m,ttDir,tpDir)+'</small></td></tr>'});
   $('months').innerHTML=t;
   $('monH').textContent=d.mon_h+' · '+Y;
   last={y:Y,cc,lx:lxT,nh:dirName(ys.nguHoang),nh2:dirName(ys.nhiHac),ts:dirName(ys.tamSat),tt:sonTxt(ys.thaiTue),tp:sonTxt(ys.tuePha),
-   mon:mo?fmt(d.mname,{z:CHI[mo.z]}):d.all,mnh:mnh?dirName(mnh):'—',dir:dirSel?(dirSel==='C'?d.c_center:dirName(dirSel)):'—',badge:bTxt};
+   mon:mo?fmt(d.mname,{z:cx(CHI[mo.z])}):d.all,mnh:mnh?dirName(mnh):'—',dir:dirSel?(dirSel==='C'?d.c_center:dirName(dirSel)):'—',badge:bTxt};
   $('smsBtn').href='sms:4086662825?&body='+encodeURIComponent(fmt(d.sms,last));
 }
 document.querySelectorAll('#yrSeg button').forEach(b=>b.onclick=()=>{Y=+b.dataset.y;document.querySelectorAll('#yrSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));monSel=curMonth(Y);fillSel();calc()});
@@ -802,10 +807,11 @@ $('dir').addEventListener('change',()=>{dirSel=$('dir').value;calc()});
  document.querySelectorAll('#yrSeg button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.y===Y?'true':'false'));monSel=curMonth(Y);})();
 
 /* ===== Khung chung (giống T43): đổi ngôn ngữ, form email → FUB, copy ===== */
+function setDoc(d){document.title=d.doc_t; [['meta[name="description"]',d.doc_d],['meta[property="og:title"]',d.doc_t],['meta[property="og:description"]',d.doc_d]].forEach(x=>{const m=document.querySelector(x[0]); if(m) m.setAttribute('content',x[1]);}); const v=document.querySelector('video.kl-vid'); if(v&&d.vid_al) v.setAttribute('aria-label',d.vid_al); const u=document.querySelector('[data-i="ft_upd"]'); if(u&&u.nextSibling&&u.nextSibling.nodeType===3&&d.upd_d) u.nextSibling.nodeValue=u.nextSibling.nodeValue.replace(/\d\d\/\d\d\/\d{4}|[A-Z][a-z]{2} \d+, \d{4}/,d.upd_d);}
 function applyLang(){
   const d=I18N[lang];
   document.querySelectorAll('[data-i]').forEach(el=>{const k=el.getAttribute('data-i'); if(typeof d[k]==='string') el.innerHTML=d[k];});
-  $('langBtn').textContent=d.lang; document.documentElement.lang=lang; if(typeof onLang==='function') onLang(); calc();
+  $('langBtn').textContent=d.lang; document.documentElement.lang=lang; setDoc(d); if(typeof onLang==='function') onLang(); calc();
 }
 $('langBtn').onclick=()=>{lang=lang==='vi'?'en':'vi'; try{localStorage.setItem('kl_lang',lang)}catch(e){} applyLang();};
 $('emailBtn').onclick=()=>{$('form').classList.toggle('open'); if($('form').classList.contains('open')) $('fname').focus();};
