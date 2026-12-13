@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Máy Lạnh, Máy Sưởi Bao Nhiêu Tuổi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap">
+<style>
+/* Layout: one column, inputs on top, live result card below, three actions, footer. Phone first. */
+:root{
+  --bg:#FBF9F4;        /* ivory */
+  --panel:#FFFFFF;
+  --fg:#2B2925;
+  --muted:#7A7468;
+  --line:#E6E0D3;
+  --brass:#B8955A;     /* soft brass accent */
+  --brass-soft:#F3EBDC;
+  --warn:#9A5B2E;
+  --ok:#4F7A5A;
+  --display:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --body:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#1C1A17;--panel:#24211D;--fg:#F1ECE2;--muted:#A69D8E;--line:#3A352E;
+  --brass:#D2B07A;--brass-soft:#302A20;--warn:#D99A6A;--ok:#8CBF9A;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1C1A17;--panel:#24211D;--fg:#F1ECE2;--muted:#A69D8E;--line:#3A352E;
+  --brass:#D2B07A;--brass-soft:#302A20;--warn:#D99A6A;--ok:#8CBF9A;color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 40px}
+.wrap{max-width:560px;margin:0 auto;display:grid;gap:22px}
+header{display:grid;gap:6px}
+.brand{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);font-weight:500}
+.lang{border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:12px;padding:5px 10px;border-radius:999px;cursor:pointer}
+.lang:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+h1{font-family:var(--display);font-weight:300;font-size:38px;line-height:1.1;margin:0;text-wrap:balance}
+.sub{color:var(--muted);font-size:15px;margin:0;max-width:40ch}
+
+.inputs{display:grid;gap:14px}
+.field{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.field label{font-size:13px;font-weight:500;color:var(--muted)}
+.field label small{font-weight:400}
+.ctl{display:flex;align-items:center;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:0 12px}
+.ctl:focus-within{border-color:var(--brass)}
+.ctl .pre,.ctl .post{color:var(--muted);font-size:15px}
+.ctl input{flex:1;min-width:0;border:0;background:transparent;color:var(--fg);font:inherit;font-size:20px;padding:12px 8px;font-variant-numeric:tabular-nums}
+.ctl input::-webkit-outer-spin-button,.ctl input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.ctl input[type=number]{-moz-appearance:textfield}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media (max-width:380px){.row2{grid-template-columns:1fr}}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:15px;padding:11px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--brass-soft);color:var(--fg);font-weight:500}
+
+.result{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 20px;display:grid;gap:16px}
+.total .k{font-size:13px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.total .v{font-family:var(--display);font-weight:400;font-size:58px;line-height:1;margin-top:4px;font-variant-numeric:tabular-nums;color:var(--fg)}
+.total .v small{font-family:var(--body);font-size:16px;color:var(--muted);font-weight:400}
+.lines{display:grid;gap:0;border-top:1px solid var(--line)}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.line .n{color:var(--muted);min-width:0}
+.line .n b{color:var(--fg);font-weight:500}
+.line .a{font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap}
+.line.pmi .a{color:var(--warn)}
+.line.pmi.off{display:none}
+.bar{display:flex;height:8px;border-radius:999px;overflow:hidden;background:var(--line)}
+.bar i{display:block;height:100%}
+.bar .b1{background:var(--brass)}
+.bar .b2{background:#A9B7A0}
+.bar .b3{background:#CBB7A3}
+.bar .b4{background:var(--warn)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.meta{font-size:13px;color:var(--muted);display:grid;gap:4px}
+.meta b{color:var(--fg);font-weight:500}
+.note{font-size:13px;color:var(--muted);background:var(--brass-soft);border-radius:10px;padding:10px 12px;line-height:1.45}
+.note.hide{display:none}
+
+.actions{display:grid;gap:10px}
+.btn{display:flex;justify-content:center;align-items:center;gap:8px;border-radius:10px;padding:14px 16px;font:inherit;font-size:15px;font-weight:500;cursor:pointer;text-decoration:none;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+.btn.primary{background:var(--brass);border-color:var(--brass);color:#FFFDF8}
+.btn.primary:hover{filter:brightness(.96)}
+.btn:hover{border-color:var(--brass)}
+
+.form{display:none;background:var(--panel);border:1px solid var(--brass);border-radius:14px;padding:18px;gap:12px}
+.form.open{display:grid}
+.form h2{font-family:var(--display);font-weight:400;font-size:24px;margin:0}
+.form p{margin:0;font-size:14px;color:var(--muted)}
+.form .ctl input{font-size:16px}
+.form .ok{color:var(--ok);font-weight:500;font-size:14px}
+.copyrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+.copyrow code{background:var(--brass-soft);padding:3px 8px;border-radius:6px;user-select:all;font-family:var(--body)}
+.copyrow button{border:1px solid var(--line);background:transparent;color:var(--fg);font:inherit;font-size:13px;padding:5px 10px;border-radius:999px;cursor:pointer}
+
+footer{display:grid;gap:8px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+footer a{color:var(--brass);text-decoration:none}
+footer a:hover{text-decoration:underline}
+footer .who{color:var(--fg)}
+@media (prefers-reduced-motion:no-preference){.total .v{transition:opacity .15s}}
+/* ===== Thêm cho timeline / checklist (T60, T63) — không đổi class cũ ===== */
+:root{--warn-soft:#F7ECE3}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--warn-soft:#33271E}}
+:root[data-theme="dark"]{--warn-soft:#33271E}
+.ctl input[type=date]{font-size:18px;min-height:50px}
+.more{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:0 14px}
+.more summary{cursor:pointer;padding:13px 0;font-size:14px;color:var(--muted);font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:'+';color:var(--brass);font-size:18px;line-height:1}
+.more[open] summary::after{content:'\2212'}
+.more .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding-bottom:14px}
+.more .ctl input{font-size:17px;padding:10px 6px}
+.more .field label{font-size:12px}
+.total .v.dt{font-size:36px;line-height:1.12;text-wrap:balance}
+.cd{margin-top:8px;font-size:15px;color:var(--muted)}
+.cd b{font-family:var(--display);font-size:30px;font-weight:500;color:var(--brass);font-variant-numeric:tabular-nums}
+.prog{display:grid;gap:6px;font-size:13px;color:var(--muted)}
+.prog b{color:var(--fg);font-weight:500}
+.tl{list-style:none;margin:0;padding:0}
+.grp{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--brass);font-weight:500;padding:18px 0 10px;display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.grp:first-child{padding-top:4px}
+.grp .gd{letter-spacing:0;text-transform:none;color:var(--muted);font-weight:400;font-size:13px}
+.ms{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:0 0 18px}
+.ms::before{content:'';position:absolute;left:13.5px;top:30px;bottom:2px;width:1px;background:var(--line)}
+.ms.last::before{display:none}
+.ck{position:relative;width:28px;height:28px;cursor:pointer;display:block}
+.ck input{position:absolute;inset:0;width:28px;height:28px;margin:0;opacity:0;cursor:pointer}
+.ck span{display:block;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--panel)}
+.ms.key .ck span{border-color:var(--brass)}
+.ck input:checked+span{background:var(--brass);border-color:var(--brass)}
+.ck input:checked+span::after{content:'';position:absolute;left:10px;top:6px;width:6px;height:12px;border:solid #FFFDF8;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.ck input:focus-visible+span{outline:2px solid var(--brass);outline-offset:2px}
+.ms .top{display:flex;justify-content:space-between;gap:6px 10px;align-items:center;flex-wrap:wrap;min-height:28px}
+.ms .d{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chip{font-size:11px;letter-spacing:.04em;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.chip.today{background:var(--brass);border-color:var(--brass);color:#FFFDF8}
+.chip.soon{border-color:var(--warn);color:var(--warn)}
+.chip.past{border-style:dashed}
+.ms .tt{display:block;width:100%;text-align:left;border:0;background:none;padding:2px 0 0;font:inherit;font-size:16px;font-weight:500;line-height:1.35;color:var(--fg);cursor:pointer}
+.ms .tt::after{content:' +';color:var(--brass);font-weight:400}
+.ms .tt[aria-expanded="true"]::after{content:' \2212'}
+.ms.key .tt{font-family:var(--display);font-size:22px;font-weight:500}
+.ms.done .tt{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.why{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.55}
+.why[hidden]{display:none}
+.why a{color:var(--brass)}
+.ms .sub2{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-top:6px;font-size:12px}
+.shift{color:var(--warn)}
+.gcal{color:var(--brass);text-decoration:none;white-space:nowrap}
+.gcal:hover{text-decoration:underline}
+.rules{font-size:13px;color:var(--muted);line-height:1.55;display:grid;gap:4px}
+.rules b{color:var(--fg);font-weight:500}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:grid;gap:10px}
+.panel h2{font-family:var(--display);font-weight:400;font-size:24px;margin:0;line-height:1.15}
+.panel ol,.panel ul{margin:0;padding-left:20px;display:grid;gap:7px;font-size:14px}
+.panel a{color:var(--brass)}
+.misread{font-size:14px;line-height:1.55;border-left:2px solid var(--brass);padding:2px 0 2px 14px}
+.misread b{font-weight:500}
+.warnbox{background:var(--warn-soft);border:1px solid var(--warn);border-radius:14px;padding:18px 20px;display:grid;gap:10px}
+.warnbox h2{font-family:var(--display);font-weight:500;font-size:24px;margin:0;color:var(--warn);line-height:1.15}
+.warnbox ul{margin:0;padding-left:20px;display:grid;gap:7px;font-size:14px}
+.warnbox a{color:var(--warn)}
+.copied{font-size:13px;color:var(--ok);text-align:center}
+.copied[hidden]{display:none}
+.fallback{width:100%;min-height:160px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel);color:var(--fg)}
+.fallback[hidden]{display:none}
+footer .src a{word-break:break-word}
+/* ===== Thêm cho T132 — không đổi class cũ ===== */
+.ctl select{flex:1;min-width:0;border:0;background:transparent;color:var(--fg);font:inherit;font-size:17px;padding:12px 4px;appearance:none;-webkit-appearance:none;cursor:pointer}
+.ctl select:focus-visible{outline:none}
+.ctl .chev{color:var(--muted);font-size:14px;pointer-events:none}
+.tog{display:flex;flex-wrap:wrap;gap:8px}
+.tog button{border:1px solid var(--line);background:var(--panel);color:var(--muted);font:inherit;font-size:14px;padding:8px 14px;border-radius:999px;cursor:pointer}
+.tog button[aria-pressed="true"]{background:var(--brass-soft);border-color:var(--brass);color:var(--fg);font-weight:500}
+.mstrip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.mstrip button{border:1px solid var(--line);border-top-width:3px;background:var(--panel);color:var(--muted);font:inherit;font-size:12px;padding:7px 0 6px;border-radius:8px;cursor:pointer;display:grid;gap:0;justify-items:center;min-width:0}
+.mstrip button b{font-weight:500;color:var(--fg);font-size:14px}
+.mstrip button.rain{border-top-color:#A9B7A0}
+.mstrip button.dry{border-top-color:#CBB7A3}
+.mstrip button[aria-pressed="true"]{background:var(--brass-soft);border-color:var(--brass)}
+.mstrip button.now b{color:var(--brass)}
+.chip.diy{border-color:var(--ok);color:var(--ok)}
+.chip.pro{border-color:var(--warn);color:var(--warn)}
+.cost{font-size:12px;color:var(--muted)}
+.ms .sub2 a{color:var(--brass);text-decoration:none}
+.ms .sub2 a:hover{text-decoration:underline}
+.seasonk{font-size:13px;color:var(--muted)}
+</style>
+
+<meta name="description" content="Gõ số serial furnace, máy lạnh, heat pump hay mini-split: ra năm, tháng sản xuất, tuổi, tuổi thọ, cờ gas lạnh R-22, quy định mới ở Bay Area và giá thay ước tính.">
+<link rel="canonical" href="https://tools.kenlamrealty.com/t611/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ken Lam Tools">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:title" content="Máy lạnh, máy sưởi bao nhiêu tuổi · Ken Lam Tools">
+<meta property="og:description" content="Gõ số serial furnace, máy lạnh, heat pump hay mini-split: ra năm, tháng sản xuất, tuổi, tuổi thọ, cờ gas lạnh R-22, quy định mới ở Bay Area và giá thay ước tính.">
+<meta property="og:url" content="https://tools.kenlamrealty.com/t611/">
+<meta property="og:image" content="https://tools.kenlamrealty.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* site additions (tools.kenlamrealty.com) */
+.kl-back{font-size:13px;color:var(--muted);text-decoration:none;justify-self:start}
+.kl-back:hover{color:var(--brass)}
+.kl-vid{width:100%;border-radius:12px;display:block;background:var(--panel);border:1px solid var(--line)}
+</style>
+<script id="kl-commas">
+/* Ken Lam Realty: ô nhập tiền / sqft tự thêm dấu phẩy (1,200,000). Code cũ vẫn đọc .value ra số thuần. */
+(function(){
+  var d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+  function fmt(v){
+    var s=String(v==null?'':v).replace(/[^0-9.\-]/g,''),neg=s.charAt(0)==='-';
+    s=s.replace(/-/g,'');
+    var i=s.indexOf('.'),ip=i<0?s:s.slice(0,i),dp=i<0?'':s.slice(i).replace(/\./g,'');
+    if(i>=0)dp='.'+dp;
+    ip=ip.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+    return (neg?'-':'')+ip+dp;
+  }
+  function want(el){
+    if(el.type!=='number'||el.__klc)return false;
+    var c=el.closest&&el.closest('.ctl');if(!c)return false;
+    var pre=c.querySelector('.pre'),post=c.querySelector('.post');
+    if(pre&&pre.textContent.indexOf('$')>-1)return true;
+    if(post&&/^\s*(sqft|sq ?ft)\s*$/i.test(post.textContent))return true;
+    return false;
+  }
+  function conv(el){
+    if(!want(el))return;
+    el.__klc=1;
+    var cur=d.get.call(el),ph=el.getAttribute('placeholder');
+    el.type='text';
+    if(!el.getAttribute('inputmode'))el.setAttribute('inputmode','numeric');
+    Object.defineProperty(el,'value',{configurable:true,
+      get:function(){return d.get.call(this).replace(/,/g,'')},
+      set:function(v){d.set.call(this,fmt(v))}});
+    d.set.call(el,fmt(cur));
+    if(ph&&/^[0-9.]{5,}$/.test(ph))el.setAttribute('placeholder',fmt(ph));
+    el.addEventListener('input',function(){
+      var raw=d.get.call(el),pos=el.selectionStart,n=0,k;
+      for(k=0;k<pos;k++)if(/[0-9.]/.test(raw.charAt(k)))n++;
+      var out=fmt(raw);
+      if(out===raw)return;
+      d.set.call(el,out);
+      for(k=0,pos=0;k<out.length&&n>0;k++){pos=k+1;if(/[0-9.]/.test(out.charAt(k)))n--;}
+      try{el.setSelectionRange(pos,pos)}catch(e){}
+    });
+  }
+  function scan(r){
+    if(r.nodeType!==1)return;
+    if(r.tagName==='INPUT')conv(r);
+    var l=r.querySelectorAll?r.querySelectorAll('input[type=number]'):[];
+    for(var i=0;i<l.length;i++)conv(l[i]);
+  }
+  new MutationObserver(function(m){
+    for(var i=0;i<m.length;i++)for(var j=0;j<m[i].addedNodes.length;j++)scan(m[i].addedNodes[j]);
+  }).observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener('DOMContentLoaded',function(){scan(document.body)});
+})();
+</script>
+
+<style>
+/* ===== Thêm cho nhóm Thiết bị (T610–T619) — không đổi class cũ ===== */
+:root{--g:#4F7A5A;--y:#C29A2E;--r:#B5533C;--g-soft:#E7F0E8;--y-soft:#F7EED5;--r-soft:#F6E3DD}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--g:#8CBF9A;--y:#E0BE62;--r:#E38B73;--g-soft:#22301F;--y-soft:#3A311B;--r-soft:#3B241E}}
+:root[data-theme="dark"]{--g:#8CBF9A;--y:#E0BE62;--r:#E38B73;--g-soft:#22301F;--y-soft:#3A311B;--r-soft:#3B241E}
+.ctl input.ser{font-size:19px;letter-spacing:.06em;text-transform:uppercase}
+.hint{font-size:12px;color:var(--muted);line-height:1.45}
+.hint b{color:var(--fg);font-weight:500}
+.total .v.dtv{font-size:52px}
+.cd .chip{vertical-align:middle;margin-left:6px}
+.chip.ok{border-color:var(--g);color:var(--g)}
+.chip.est{border-color:var(--y);color:var(--y)}
+.chip.man{border-color:var(--brass);color:var(--brass)}
+.alt{font-size:14px;line-height:1.5;border-left:2px solid var(--y);padding:2px 0 2px 12px}
+.alt b{font-weight:500}
+.life{display:grid;gap:6px}
+.lbar{position:relative;display:flex;height:12px;border-radius:999px;overflow:visible;background:var(--line)}
+.lbar i{display:block;height:100%}
+.lbar i:first-child{border-radius:999px 0 0 999px}.lbar i:nth-child(3){border-radius:0 999px 999px 0}
+.lbar .lg{background:var(--g)}.lbar .ly{background:var(--y)}.lbar .lr{background:var(--r)}
+.lbar .mk{position:absolute;top:-5px;width:4px;height:22px;border-radius:2px;background:var(--fg);transform:translateX(-2px)}
+.lscale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.stat{font-size:15px;font-weight:500;border-radius:10px;padding:10px 12px;line-height:1.45}
+.stat.g{background:var(--g-soft);color:var(--g)}.stat.y{background:var(--y-soft);color:var(--fg)}.stat.r{background:var(--r-soft);color:var(--r)}
+.stat span{display:block;font-weight:400;font-size:13px;color:var(--fg);margin-top:2px}
+.figure{display:grid;gap:8px;justify-items:center}
+.figure svg{width:100%;max-width:340px;height:auto}
+.figure p{margin:0;font-size:13px;color:var(--muted);text-align:center;line-height:1.45}
+.svg-l{fill:none;stroke:var(--muted);stroke-width:2}
+.svg-f{fill:var(--brass-soft);stroke:var(--muted);stroke-width:2}
+.svg-h{fill:var(--brass);stroke:var(--brass)}
+.svg-p{fill:none;stroke:var(--brass);stroke-width:2.5;stroke-dasharray:5 4}
+.svg-s{fill:var(--line);stroke:var(--muted);stroke-width:1.5}
+.svg-t{fill:var(--fg);font:500 12px var(--body)}
+.svg-tm{fill:var(--muted);font:400 11px var(--body)}
+.chk{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:14px;line-height:1.5}
+.chk li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px}
+.chk li::before{content:'';width:14px;height:14px;margin-top:4px;border:1.5px solid var(--brass);border-radius:4px}
+.chk b{font-weight:500}
+.chk a{color:var(--brass)}
+.mhl{list-style:none;margin:0;padding:0;display:grid;gap:10px}.mhl li{display:grid;gap:2px;border-top:1px solid var(--line);padding-top:10px}.mhl li:first-child{border-top:0;padding-top:0}.mhl a{color:var(--fg);text-decoration:none;font-weight:500}.mhl a b{color:var(--brass);font-weight:600;margin-right:4px}.mhl span{color:var(--muted);font-size:14px}
+.mhl li.here a{color:var(--brass)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="kl-back" id="klBack" href="/cong-cu/">← Tất cả công cụ</a>
+  <header>
+    <div class="brand">
+      <span>Ken Lam Realty · Tools</span>
+      <button class="lang" id="langBtn" type="button" aria-label="Switch language">English</button>
+    </div>
+    <h1 data-i="title">Máy lạnh, máy sưởi nhà mình bao nhiêu tuổi?</h1>
+    <p class="sub" data-i="sub">Chọn hãng, gõ số serial trên nhãn. Công cụ đọc ra năm sản xuất, còn khoảng bao lâu, gas lạnh có phải loại cũ không, và thay thì tốn bao nhiêu.</p>
+  </header>
+
+  <section class="inputs" aria-label="Inputs">
+    <div class="field">
+      <label for="brand"><span data-i="l_brand">Hãng</span></label>
+      <div class="ctl"><select id="brand"></select><span class="chev">▾</span></div>
+    </div>
+    <div class="field">
+      <label><span data-i="l_type">Loại máy</span></label>
+      <div class="tog" id="typeTog">
+        <button type="button" data-v="furnace" aria-pressed="false" data-i="ty_furnace">Furnace (lò sưởi)</button>
+        <button type="button" data-v="ac" aria-pressed="true" data-i="ty_ac">Máy lạnh (AC)</button>
+        <button type="button" data-v="hp" aria-pressed="false">Heat pump</button>
+        <button type="button" data-v="mini" aria-pressed="false">Mini-split</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="serial"><span data-i="l_serial">Số serial</span> <small data-i="l_serial_s">(chép y chang trên nhãn)</small></label>
+      <div class="ctl"><input id="serial" class="ser" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30"></div>
+      <div class="hint" id="fmtHint"></div>
+    </div>
+    <div class="row2">
+      <div class="field" id="refField">
+        <label for="refr"><span data-i="l_refr">Gas lạnh trên nhãn</span></label>
+        <div class="ctl"><select id="refr"></select><span class="chev">▾</span></div>
+      </div>
+      <div class="field">
+        <label for="yr"><span data-i="l_yr">Đã biết năm?</span> <small data-i="l_yr_s">(không bắt buộc)</small></label>
+        <div class="ctl"><input id="yr" type="number" inputmode="numeric" min="1960" max="2026" step="1" data-ip="ph_yr" placeholder="vd 2012"></div>
+      </div>
+    </div>
+    <details class="more" open>
+      <summary data-i="where_h">Serial nằm ở đâu?</summary>
+      <div class="figure">
+        <svg id="figDuct" viewBox="0 0 340 220" role="img" data-ia="fig_d_a" aria-label="Vị trí nhãn trên furnace và dàn nóng">
+          <rect class="svg-f" x="20" y="20" width="96" height="170" rx="4"/>
+          <path class="svg-l" d="M20 100 H116 M40 40 H96 M40 50 H96 M40 60 H96 M58 0 V20"/>
+          <rect class="svg-s" x="38" y="112" width="60" height="64" rx="3"/>
+          <rect class="svg-h" x="44" y="118" width="26" height="18" rx="2"/>
+          <circle class="svg-p" cx="57" cy="127" r="20"/>
+          <text class="svg-t" x="20" y="206" data-i="sv_f">Furnace: nhãn trong cửa</text>
+          <text class="svg-tm" x="20" y="218" data-i="sv_f2">dưới (ngăn quạt)</text>
+          <rect class="svg-f" x="190" y="70" width="120" height="110" rx="6"/>
+          <circle class="svg-l" cx="250" cy="125" r="38"/>
+          <path class="svg-l" d="M212 125 H288 M250 87 V163"/>
+          <rect class="svg-h" x="296" y="100" width="12" height="36" rx="2"/>
+          <circle class="svg-p" cx="302" cy="118" r="22"/>
+          <path class="svg-l" d="M190 160 H170 M190 150 H170"/>
+          <text class="svg-t" x="166" y="206" data-i="sv_c">Dàn nóng: nhãn ở hông,</text>
+          <text class="svg-tm" x="166" y="218" data-i="sv_c2">gần van gas lạnh</text>
+          <text class="svg-tm" x="190" y="60" data-i="sv_out">Ngoài trời</text>
+        </svg>
+        <svg id="figMini" viewBox="0 0 340 220" role="img" data-ia="fig_m_a" aria-label="Vị trí nhãn trên mini-split" style="display:none">
+          <rect class="svg-f" x="20" y="40" width="160" height="56" rx="14"/>
+          <path class="svg-l" d="M36 82 H164"/>
+          <rect class="svg-h" x="168" y="52" width="10" height="30" rx="2"/>
+          <circle class="svg-p" cx="173" cy="67" r="20"/>
+          <text class="svg-t" x="20" y="122" data-i="sv_m1">Dàn lạnh: nhãn ở hông,</text>
+          <text class="svg-tm" x="20" y="136" data-i="sv_m2">có khi dưới nắp trước</text>
+          <rect class="svg-f" x="210" y="90" width="110" height="90" rx="6"/>
+          <circle class="svg-l" cx="250" cy="135" r="30"/>
+          <rect class="svg-h" x="296" y="110" width="20" height="40" rx="2"/>
+          <circle class="svg-p" cx="306" cy="130" r="24"/>
+          <text class="svg-t" x="196" y="206" data-i="sv_m3">Dàn nóng: nhãn hông phải</text>
+        </svg>
+        <p id="figCap"></p>
+      </div>
+    </details>
+  </section>
+
+  <section class="result" aria-live="polite">
+    <div class="total">
+      <div class="k" id="rK">Sản xuất khoảng</div>
+      <div class="v dtv" id="rDate">—</div>
+      <div class="cd" id="rAge"></div>
+    </div>
+    <div class="alt" id="rAlt" hidden></div>
+    <div class="note hide" id="rMsg"></div>
+    <div class="life" id="rLife"></div>
+    <div class="stat" id="rStat" hidden></div>
+    <div class="lines" id="rLines"></div>
+    <div class="note hide" id="rRef"></div>
+    <div class="note hide" id="rRule"></div>
+  </section>
+  <video class="kl-vid" src="web.mp4" autoplay muted loop playsinline preload="metadata" style="width:100%;border-radius:12px" data-ia="vid_a" aria-label="Video hướng dẫn" onerror="this.remove()"></video>
+
+  <section class="panel">
+    <h2 data-i="nx_h">Bước tiếp theo</h2>
+    <ol>
+      <li data-i="nx_1"></li><li data-i="nx_2"></li><li data-i="nx_3"></li><li data-i="nx_4"></li>
+    </ol>
+    <p class="misread"><b data-i="mr_h">Nhiều người hiểu sai:</b> <span data-i="mr"></span></p>
+    <p class="misread"><span data-i="mr2"></span></p>
+    <p class="misread"><span data-i="mr3"></span></p>
+  </section>
+
+  <section class="panel">
+    <h2 data-i="tb_t">Mọi tool thiết bị trong nhà</h2>
+    <div data-i="tb_list"><ul class="mhl"><li><a href="/t610/"><b>T610</b> Bình nước nóng bao nhiêu tuổi</a><span>Chọn hãng, gõ serial: ra tháng/năm sản xuất, còn bao lâu, giá thay và checklist an toàn.</span></li><li class="here"><a href="/t611/"><b>T611</b> Máy lạnh, máy sưởi bao nhiêu tuổi</a><span>Giải mã serial furnace, AC, heat pump, mini-split; cờ gas lạnh R-22 và quy định mới ở Bay Area.</span></li><li><a href="/t612/"><b>T612</b> Tủ lạnh, máy giặt, máy sấy bao nhiêu tuổi</a><span>Ra ngày sản xuất từ serial, chỗ tìm nhãn từng loại máy, và lưu bảng &quot;nhà tôi&quot;.</span></li><li><a href="/t613/"><b>T613</b> Sửa hay thay?</a><span>Nhập tuổi máy và giá thợ báo: ra SỬA, CÂN NHẮC hay THAY theo quy tắc 50%.</span></li><li><a href="/t614/"><b>T614</b> Cách xài &amp; giữ gìn từng thiết bị</a><span>Hơn 15 thiết bị: xài đúng cách, việc mỗi tháng, mỗi năm, khi nào gọi thợ.</span></li><li><a href="/t615/"><b>T615</b> Khóa nước, gas, điện khi khẩn cấp</a><span>Ngửi mùi gas, bể ống, động đất: làm gì trước, van nằm đâu, gọi ai.</span></li><li><a href="/t616/"><b>T616</b> Máy không chạy: tự kiểm trước khi gọi thợ</a><span>Chọn triệu chứng: vài bước kiểm an toàn, giá thợ ước tính, dấu hiệu phải ngưng.</span></li><li><a href="/t617/"><b>T617</b> Tiền hỗ trợ khi đổi sang máy tiết kiệm điện</a><span>Theo city và thiết bị: chương trình nào còn mở, bao nhiêu tiền, cái nào đã đóng.</span></li><li><a href="/t618/"><b>T618</b> Báo khói &amp; báo CO: đủ theo luật chưa</a><span>Nhập số phòng ngủ, số tầng: cần bao nhiêu alarm, đặt ở đâu, cái nào phải thay.</span></li><li><a href="/t619/"><b>T619</b> Nhà mình có &quot;hạn sử dụng&quot;</a><span>Nhập năm xây: từng món trong nhà còn bao nhiêu năm và cần để dành mỗi tháng bao nhiêu.</span></li></ul></div>
+  </section>
+
+  <section class="actions">
+    <button class="btn primary" type="button" id="emailBtn" data-i="b_email">Gửi kết quả qua email</button>
+    <a class="btn" id="smsBtn" href="sms:4086662825" data-i="b_sms">Nhắn tin cho Ken</a>
+    <a class="btn" id="videoBtn" href="/t611/web.mp4" target="_blank" rel="noopener" data-i="b_video">Xem video 15 giây</a>
+  </section>
+
+  <section class="form" id="form" aria-label="Email form">
+    <h2 data-i="f_title">Gửi kết quả về email</h2>
+    <p data-i="f_sub">Ken gửi lại kết quả kèm vài thợ quen trong vùng. Không spam.</p>
+    <div class="field"><label for="fname" data-i="f_name">Tên</label><div class="ctl"><input id="fname" type="text" autocomplete="name"></div></div>
+    <div class="field"><label for="femail">Email</label><div class="ctl"><input id="femail" type="email" inputmode="email" autocomplete="email"></div></div>
+    <div class="field"><label for="fphone" data-i="f_phone">Điện thoại (không bắt buộc)</label><div class="ctl"><input id="fphone" type="tel" inputmode="tel" autocomplete="tel"></div></div>
+    <button class="btn primary" type="button" id="sendBtn" data-i="f_send">Gửi</button>
+    <div class="ok" id="sent" hidden data-i="f_ok">Ứng dụng email đã mở. Anh chị bấm Send để gửi. Nếu không thấy mở, chép số bên dưới và nhắn tin cho Ken.</div>
+    <div class="copyrow"><span data-i="f_or">Hoặc nhắn tin:</span> <code>408-666-2825</code> <button type="button" id="copyBtn" data-i="f_copy">Chép</button></div>
+  </section>
+
+  <footer>
+    <span><span data-i="ft_read">Đọc thêm:</span> <a href="https://kenlamrealty.com/library#may-lanh-may-suoi" target="_blank" rel="noopener" data-i="ft_lib">Thiết bị trong nhà</a> · <a href="/t614/" data-i="ft_care">Cách xài &amp; giữ gìn từng thiết bị (T614)</a></span>
+    <span data-i="ft_est">Kết quả là ước đoán tốt nhất từ serial, không phải ngày chính thức của hãng. Tuổi thọ và giá là ước tính (giá đa số là số trung bình toàn quốc; Bay Area thường cao hơn), không phải báo giá. Đây không phải tư vấn kỹ thuật hay pháp lý. Làm theo sách hướng dẫn của hãng. Gas, điện có dấu hiệu nguy hiểm thì gọi thợ có license hoặc PG&amp;E.</span>
+    <span class="src" id="srcLine"></span>
+    <span class="who">Ken Lam · Broker Associate · DRE #01401822 · <a href="https://kenlamrealty.com" target="_blank" rel="noopener">kenlamrealty.com</a></span>
+    <span><span data-i="ft_upd">Cập nhật</span>: 13/12/2026 · <a href="/cong-cu/" data-i="ft_all">Tất cả công cụ</a></span>
+  </footer>
+</div>
+<script>
+/* ===== Nguồn & số liệu T611 — sửa ở đây khi đổi (tra 13/12/2026, theo /thietbi/FACTS.md) =====
+   - Serial: PickHVAC (Carrier, Trane, Lennox, Goodman, Rheem, York, furnace guide), Energy Trust CPF Age/Furnace,
+     building-center (Nordyne, Mitsubishi, Fujitsu). Trane 1983–2001 bảng chữ UNVERIFIED → không đoán năm.
+     York 2004+ chữ tháng A–N bỏ I = 13 chữ → tháng từ J trở đi 'est'. Coleman, Nordyne → 'est'. Fujitsu không có mã ngày.
+   - Tuổi thọ (ESTIMATE): InterNACHI furnace 15–25, AC 7–15 (dàn nóng 8–20), heat pump 10–15; Carrier mini-split 10–15 (~20).
+   - Giá (ESTIMATE, toàn quốc, Angi): furnace $3,800–$10,000; AC $3,900–$7,900 (+~$1,500 công, permit $250–$400);
+     heat pump có ống gió $4,500–$8,000; mini-split $2,000–$14,500 tùy zone.
+   - Gas lạnh: EPA R-22 ngưng 01/01/2020; EPA final rule 26/05/2026 (R-410A làm trước 2025 lắp tới hết hàng);
+     CARB GWP ≥750 cấm từ 01/01/2025; CARB vs EPA 2026 = UNVERIFIED. R-454B/R-32 cho máy mới = ESTIMATE.
+   - BAAQMD 9-4 furnace zero-NOx 01/01/2029 khi thay; cập nhật 02/12/2026 kết quả UNVERIFIED.
+*/
+const UPDATED='13/12/2026';
+const LIFE={furnace:[15,25],ac:[7,15],hp:[10,15],mini:[10,15]};   /* ESTIMATE */
+const COST={furnace:[3800,10000],ac:[3900,7900],hp:[4500,8000],mini:[2000,14500]}; /* ESTIMATE */
+const R22_END='01/01/2020', CARB_GWP=750, ZERO_NOX_FURNACE=2029, OLD_WARN=15;
+const SAMPLE={brand:'carrier',serial:'0519E28045'};
+const SRC=[['PickHVAC Carrier','https://www.pickhvac.com/?p=31768'],['PickHVAC Trane','https://www.pickhvac.com/hvac/age-serial-number/trane/'],['PickHVAC Lennox','https://www.pickhvac.com/hvac/age-serial-number/lennox/'],
+ ['PickHVAC Goodman','https://www.pickhvac.com/hvac/age-serial-number/goodman/'],['PickHVAC Rheem','https://www.pickhvac.com/hvac/age-serial-number/rheem/'],['PickHVAC York','https://www.pickhvac.com/hvac/age-serial-number/york/'],
+ ['Energy Trust (age)','https://insider.energytrust.org/wp-content/uploads/CPF_Age_Information.pdf'],['Energy Trust (furnace)','https://insider.energytrust.org/wp-content/uploads/CPF_Furnace_Age.pdf'],
+ ['Building-Center Nordyne','https://building-center.org/nordyne-hvac-age/'],['Building-Center Mitsubishi','https://building-center.org/mitsubishi-hvac-age/'],['Building-Center Fujitsu','https://www.building-center.org/fujitsu-hvac-age'],
+ ['InterNACHI','https://nachi.org/life-expectancy.htm'],['Carrier (mini-split)','https://www.carrier.com/us/en/residential/hvac-resources/ductless-mini-splits/how-long-do-mini-splits-last/'],
+ ['Angi','https://angi.com/articles/insider-s-price-guide-new-heating-and-cooling-system.htm'],['EPA R-22','https://www.epa.gov/sites/production/files/2020-03/documents/residential_air_conditioning_and_the_phaseout_of_hcfc-22_what_you_need_to_know_final_508.pdf'],
+ ['NAHB (R-410A 2026)','https://www.nahb.org/blog/2026/05/epa-hvac-refrigerants-r-410a-final-rule'],['CARB SNAP','https://ww2.arb.ca.gov/our-work/programs/california-significant-new-alternatives-policy-snap/air-conditioning-equipment'],
+ ['BAAQMD','https://www.baaqmd.gov/Rules-and-Compliance/Rule-Development/Building-Appliances']];
+/*PURE-START*/
+/* Bộ giải mã serial dùng chung. NOW có thể gán lại khi test. */
+let NOW=new Date();
+const MON12='ABCDEFGHJKLM';            /* tháng A=1 … M=12, bỏ chữ I (FACTS A1/A2) */
+function nowY(){return NOW.getFullYear();}
+function nowM(){return NOW.getMonth()+1;}
+function clean(s){return String(s==null?'':s).toUpperCase().replace(/[^A-Z0-9]/g,'');}
+function notFuture(y,m){return y<nowY()||(y===nowY()&&(m||1)<=nowM());}
+/* năm 2 số → 4 số, không vượt quá hôm nay; lim = năm cuối của định dạng cũ (vd 2008) */
+function yy2(n,m,lim){let y=2000+n; if(!notFuture(y,m)||(lim&&y>lim)) y=1900+n; return y;}
+/* mã lặp theo chu kỳ: chọn năm gần nhất không ở tương lai, cap = năm cuối của định dạng */
+function cyc(base,cycle,m,cap){let y=base; const ok=v=>notFuture(v,m)&&(!cap||v<=cap); while(!ok(y)&&y>1900) y-=cycle; while(ok(y+cycle)) y+=cycle; return y;}
+/* tuần → tháng (gần đúng) */
+function wkMonth(y,w){return new Date(Date.UTC(y,0,1+(w-1)*7+3)).getUTCMonth()+1;}
+function R(y,m,o){return Object.assign({ok:true,y:y,m:m||null,w:null,conf:'ok',alts:[],fmt:''},o||{});}
+function NO(why,o){return Object.assign({ok:false,why:why},o||{});}
+/*PURE-END*/
+/*PURE-START*/
+const YORK_MON='ABCDEFGHJKLMN';      /* York 2004+: tháng A … N bỏ I = 13 chữ cho 12 tháng → sau H chưa chắc */
+const YORK_OLD_YEAR='ABCDEFGHJKLMN'; /* York 1971–2004: A=1971 … N=1983, chu kỳ 21 năm (F=1976/1997, N=1983/2004) */
+const MIT_MON={'1':1,'2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9,X:10,Y:11,Z:12};
+function decCarrier(s){const c=clean(s),x=c.match(/^(\d{2})(\d{2})/); if(!x) return NO('nomatch'); const W=+x[1];
+  if(W<1||W>53) return NO('nomatch'); const y=yy2(+x[2],1); return R(y,wkMonth(y,W),{w:W,fmt:'WWYY'});}
+function decTrane(s){const c=clean(s); let x;
+  if(/^[A-Z]/.test(c)) return NO('trane_old',{range:[1983,2001]});
+  if(c.length>=10&&(x=c.match(/^(\d{2})(\d{2})/))){const W=+x[2]; if(W<1||W>53) return NO('nomatch'); const y=yy2(+x[1],1); return R(y,wkMonth(y,W),{w:W,fmt:'T10'});}
+  if(c.length===9&&(x=c.match(/^([2-9])(\d{2})/))){const W=+x[2]; if(W<1||W>53) return NO('nomatch'); const y=2000+(+x[1]); return R(y,wkMonth(y,W),{w:W,fmt:'T9'});}
+  return NO(c.length<9?'short':'nomatch');}
+function decLennox(s){const c=clean(s),x=c.match(/^\d{2}(\d{2})([A-HJ-M])/); if(!x) return NO('nomatch'); const m=MON12.indexOf(x[2])+1; return R(yy2(+x[1],m),m,{fmt:'LX'});}
+function decGoodman(s){const c=clean(s),x=c.match(/^(\d{2})(\d{2})/); if(!x) return NO('nomatch'); const m=+x[2]; if(m<1||m>12) return NO('nomatch'); return R(yy2(+x[1],m),m,{fmt:'YYMM'});}
+function decRheemH(s){const c=clean(s),x=c.match(/^[A-Z](\d{2})(\d{2})/); if(!x) return NO('nomatch'); const W=+x[1]; if(W<1||W>53) return NO('nomatch'); const y=yy2(+x[2],1); return R(y,wkMonth(y,W),{w:W,fmt:'RH'});}
+function decYork(s,conf){const c=clean(s); let x;
+  if((x=c.match(/^[A-Z](\d)([A-N])(\d)/))&&x[2]!=='I'){const y=2000+(+x[1])*10+(+x[3]); const mi=YORK_MON.indexOf(x[2]);
+    if(y<2004||!notFuture(y,1)) return NO('nomatch'); const sure=mi<8; return R(y,sure?mi+1:null,{conf:(conf||(sure?'ok':'est')),fmt:'YK',monthUnsure:!sure});}
+  if((x=c.match(/^[A-Z]([A-HJ-M])([A-Z])/))){const m=MON12.indexOf(x[1])+1, yi=YORK_OLD_YEAR.indexOf(x[2]);
+    if(yi<0) return NO('unverified'); const y=cyc(1971+yi,21,m,2004); return R(y,m,{conf:conf||'ok',alts:[y-21].filter(v=>v>=1971),fmt:'YKOLD',cycle:21});}
+  return NO('nomatch');}
+function decNordyne(s){const c=clean(s),x=c.match(/^[A-Z]{2}[A-Z0-9](\d{2})(\d{2})/); if(!x) return NO('nomatch'); const m=+x[2]; if(m<1||m>12) return NO('nomatch'); return R(yy2(+x[1],m),m,{conf:'est',fmt:'ND'});}
+function decMitsu(s){const c=clean(s),x=c.match(/^(\d)([1-9XYZ])/); if(!x) return NO('nomatch'); const m=MIT_MON[x[2]], d=+x[1];
+  const want=m<=3?(d+1)%10:d; /* năm tài chính Mitsubishi tháng 4 → tháng 3 */
+  let y=nowY(); while(y%10!==want||!notFuture(y,m)) y--; return R(y,m,{alts:[y-10],fmt:'MI',cycle:10});}
+const DEC_HVAC={carrier:decCarrier,trane:decTrane,lennox:decLennox,goodman:decGoodman,rheem:decRheemH,
+  york:s=>decYork(s),coleman:s=>decYork(s,'est'),nordyne:decNordyne,mitsubishi:decMitsu,fujitsu:()=>NO('nodate'),other:()=>NO('other')};
+/*PURE-END*/
+const I18N={
+ vi:{b_email:'Gửi kết quả qua email',b_sms:'Nhắn tin cho Ken',b_video:'Xem video 15 giây',
+  f_title:'Gửi kết quả về email',f_sub:'Ken gửi lại kết quả kèm vài thợ quen trong vùng. Không spam.',f_name:'Tên',f_phone:'Điện thoại (không bắt buộc)',f_send:'Gửi',
+  f_ok:'Ứng dụng email đã mở. Anh chị bấm Send để gửi. Nếu không thấy mở, chép số bên dưới và nhắn tin cho Ken.',f_or:'Hoặc nhắn tin:',f_copy:'Chép',
+  ft_read:'Đọc thêm:',ft_lib:'Thiết bị trong nhà',ft_care:'Cách xài &amp; giữ gìn từng thiết bị (T614)',
+  ft_est:'Kết quả là ước đoán tốt nhất từ serial, không phải ngày chính thức của hãng. Tuổi thọ và giá là ước tính (giá đa số là số trung bình toàn quốc; Bay Area thường cao hơn), không phải báo giá. Đây không phải tư vấn kỹ thuật hay pháp lý. Làm theo sách hướng dẫn của hãng. Gas, điện có dấu hiệu nguy hiểm thì gọi thợ có license hoặc PG&amp;E.',
+  ft_src:'Nguồn (tra 13/12/2026):',ft_upd:'Cập nhật',ft_all:'Tất cả công cụ',lang:'English',
+  MONTHS:['tháng 1','tháng 2','tháng 3','tháng 4','tháng 5','tháng 6','tháng 7','tháng 8','tháng 9','tháng 10','tháng 11','tháng 12'],
+  c_ok:'Khá chắc',c_est:'Ước tính – kiểm lại với hãng',c_man:'Năm anh chị nhập',u_y:'năm',
+  title:'Máy lạnh, máy sưởi nhà mình bao nhiêu tuổi?',sub:'Chọn hãng, gõ số serial trên nhãn. Công cụ đọc ra năm sản xuất, còn khoảng bao lâu, gas lạnh có phải loại cũ không, và thay thì tốn bao nhiêu.',
+  l_brand:'Hãng',l_type:'Loại máy',ty_furnace:'Furnace (lò sưởi)',ty_ac:'Máy lạnh (AC)',l_serial:'Số serial',l_serial_s:'(chép y chang trên nhãn)',
+  l_refr:'Gas lạnh trên nhãn',l_yr:'Đã biết năm?',l_yr_s:'(không bắt buộc)',ph_yr:'vd 2012',where_h:'Serial nằm ở đâu?',
+  fig_d_a:'Vị trí nhãn trên furnace và dàn nóng',fig_m_a:'Vị trí nhãn trên mini-split',vid_a:'Video hướng dẫn',
+  sv_f:'Furnace: nhãn trong cửa',sv_f2:'dưới (ngăn quạt)',sv_c:'Dàn nóng: nhãn ở hông,',sv_c2:'gần van gas lạnh',sv_out:'Ngoài trời',
+  sv_m1:'Dàn lạnh: nhãn ở hông,',sv_m2:'có khi dưới nắp trước',sv_m3:'Dàn nóng: nhãn hông phải',
+  cap_d:'Furnace: tắt máy ở công tắc rồi mới mở cửa dưới; nhãn thường dán mặt trong cửa hoặc vách ngăn quạt. Dàn nóng ngoài trời: nhãn ở hông, chỗ có ống đồng. Dàn nóng và furnace có serial riêng, tuổi có thể khác nhau. Nhãn có in "MFD" thì tin ngày đó hơn.',
+  cap_m:'Mini-split: dàn lạnh trong nhà có nhãn ở hông hoặc dưới nắp trước; dàn nóng ngoài trời có nhãn ở hông. Chụp hình bằng điện thoại rồi phóng to.',
+  REF:{unk:'Không biết / không thấy',r22:'R-22',r410:'R-410A',a2l:'R-454B hoặc R-32'},
+  BR:{carrier:'Carrier / Bryant / Payne / Day & Night',trane:'Trane / American Standard',lennox:'Lennox / Armstrong',goodman:'Goodman / Amana / Daikin (Goodman làm)',rheem:'Rheem / Ruud',york:'York / Luxaire',coleman:'Coleman',nordyne:'Nordyne / Intertherm / Frigidaire / Gibson / Maytag',mitsubishi:'Mitsubishi (mini-split)',fujitsu:'Fujitsu (mini-split)',other:'Hãng khác / không rõ'},
+  FMT:{carrier:'4 số đầu là <b>tuần + năm</b>. Vd 0519E28045 là tuần 5 năm 2019.',
+   trane:'Serial 10 ký tự (2010 về sau): 2 số đầu là <b>năm</b>, 2 số kế là <b>tuần</b>, vd 11241KADBB là 2011 tuần 24. Serial 9 ký tự (2002–2009): số đầu là năm, vd 81422S41G là 2008. Bắt đầu bằng chữ: máy 1983–2001.',
+   lennox:'Số thứ 3 và 4 là <b>năm</b>, chữ thứ 5 là <b>tháng</b> (A là tháng 1, bỏ chữ I). Vd 5205J24862 là 9/2005.',
+   goodman:'4 số đầu là <b>năm + tháng</b>. Vd 1609A12345 là 9/2016. Amana đời cũ (trước Goodman) dùng chữ, công cụ không đọc.',
+   rheem:'1 chữ đầu, rồi 2 số <b>tuần</b> và 2 số <b>năm</b>. Vd W421724596 là tuần 42 năm 2017. Có nhãn in sẵn "MFD" thì tin ngày đó.',
+   york:'Từ 10/2004: chữ, số, chữ, số. Số thứ 2 và thứ 4 là <b>năm</b>, chữ thứ 3 là tháng. Vd N0D6653823 là 4/2006. Đời 1971–2004: chữ thứ 2 là tháng, chữ thứ 3 là năm (lặp lại mỗi 21 năm).',
+   coleman:'Thường đọc như York, nhưng có nguồn nói Coleman dùng năm + tuần. Kết quả chỉ là ước tính.',
+   nordyne:'Bỏ 3 ký tự đầu. 2 số kế là <b>năm</b>, 2 số sau là <b>tháng</b>. Vd GBB030708229 là 7/2003. Có kiểu serial khác giống Rheem.',
+   mitsubishi:'Số đầu là <b>số cuối của năm</b>, ký tự thứ 2 là tháng (1–9, X là 10, Y là 11, Z là 12). Năm tài chính của hãng chạy từ tháng 4 tới tháng 3. Không có thập niên.',
+   fujitsu:'Fujitsu không công bố cách đọc ngày từ serial.',
+   other:'Chưa có cách đọc cho hãng này. Tìm ngày in trên nhãn (MFD, MFG DATE) rồi gõ năm vào ô "Đã biết năm?".'},
+  rK:'Sản xuất khoảng',rKm:'Năm anh chị nhập',age:'Tuổi: <b>{a}</b> năm',ageMin:'Tuổi: ít nhất <b>{a}</b> năm',sample:'Đang hiện serial mẫu. Thay bằng số trên máy nhà mình.',
+  alt:'Mã năm của hãng này lặp lại mỗi {c} năm, nên cũng có thể là <b>{alts}</b>. Nhìn gas lạnh trên nhãn (R-22 là máy cũ), nhãn hiệu suất, giấy permit để chọn:',
+  useY:'Dùng {y}',wk:'Serial ghi tuần {w} của năm {y}; tháng là quy đổi gần đúng.',
+  mUnsure:'Bảng chữ tháng của York có 13 chữ cho 12 tháng, nên tháng chưa chắc. Năm thì đọc từ số, đáng tin hơn.',
+  est:'Cách đọc serial của hãng này chưa thống nhất giữa các nguồn. Xem ngày in trên nhãn, hoặc gọi hãng với model + serial.',
+  troOld:'Serial bắt đầu bằng chữ là kiểu 1983–2001. Các nguồn không khớp nhau về bảng chữ năm, nên công cụ không đoán năm cụ thể. Từ khoảng 1987 Trane in ngày trên nhãn: xem nhãn trước.',
+  mitNote:'Mitsubishi chỉ ghi số cuối của năm; tháng 1–3 thuộc năm tài chính trước.',
+  M_nomatch:'Serial này chưa khớp cách đọc của {b}. Gõ lại cho kỹ (số 0 với chữ O hay lộn), hoặc tìm ngày in trên nhãn (MFD, MFG DATE).',
+  M_short:'Serial Trane có 9 hoặc 10 ký tự. Gõ cho đủ.',
+  M_other:'Chọn hãng để giải mã. Không thấy hãng? Tìm ngày in trên nhãn, hoặc gọi hãng với model + serial, rồi gõ năm vào ô "Đã biết năm?".',
+  M_nodate:'Fujitsu không công bố cách đọc ngày từ serial. Tìm ngày in trên nhãn, tra bảo hành trên web Fujitsu, hoặc gọi Fujitsu Service (866) 952-8324 với model + serial.',
+  M_unverified:'Chữ năm này nằm ngoài bảng đã kiểm. Xem ngày trên nhãn hoặc gọi hãng.',
+  M_empty:'Gõ số serial, hoặc gõ năm nếu đã biết.',M_yr:'Năm phải từ 1960 tới năm nay.',
+  TY:{furnace:'furnace',ac:'máy lạnh',hp:'heat pump',mini:'mini-split'},
+  li_life:'Tuổi thọ thường gặp',li_left:'Còn lại (tới mức cao)',li_due:'Dự kiến tới hạn',li_dueP:'Đã tới hạn từ',li_cost:'Giá thay ước tính',
+  lf:{furnace:'15–25 năm (InterNACHI)',ac:'7–15 năm (InterNACHI; dàn nóng 8–20)',hp:'10–15 năm (InterNACHI)',mini:'10–15 năm (Carrier; tới khoảng 20 nếu bảo trì tốt)'},
+  left:'khoảng {n} năm',over:'đã quá {n} năm',due:'khoảng năm {y}',
+  cn:{furnace:'chưa tính ống gió, đường gas mới',ac:'thêm công khoảng $1,500, permit $250–$400 theo Angi',hp:'loại có ống gió',mini:'tùy số phòng (zone); chưa có giá mỗi zone'},
+  cost_n:'số toàn quốc',
+  S:{g:['Xanh: máy còn trẻ','Thay lọc gió đều, hẹn thợ kiểm tra mỗi năm.'],y:['Vàng: đã vào tuổi thọ thường gặp','Bắt đầu để dành tiền, hỏi 2–3 giá trước khi máy hư giữa mùa.'],r:['Đỏ: đã qua tuổi thọ thường gặp','Lên kế hoạch thay. Sửa lớn ở tuổi này thường không đáng; so ở T613.']},
+  ref_r22:'<b>Gas lạnh R-22:</b> Mỹ ngưng sản xuất và nhập R-22 từ 1/1/2020. Máy vẫn được chạy và sửa, nhưng chỉ nạp bằng gas thu hồi hoặc tồn kho trước 2020, nên nạp gas thường rất tốn. Xả gas ra ngoài là phạm luật (EPA).',
+  ref_old:'Máy đã khá lâu năm: xem dòng gas lạnh (refrigerant) trên nhãn. Nếu ghi R-22 thì nạp gas sẽ tốn, vì Mỹ ngưng sản xuất R-22 từ 1/1/2020.',
+  ref_new:'<b>Máy mới ở California:</b> từ 1/1/2025, CARB cấm hệ thống máy lạnh, heat pump mới dùng gas lạnh có GWP từ 750 trở lên; máy lắp mới thường dùng R-454B hoặc R-32 (ước tính). EPA (5/2026) cho lắp máy R-410A làm trước 2025 tới khi hết hàng, nhưng ở California có được không thì chưa xác nhận: hỏi thợ và permit.',
+  ref_a2l:'Gas R-454B / R-32 là loại mới (A2L). Thợ cần dụng cụ và huấn luyện cho loại gas này: hỏi trước khi thuê.',
+  rule_f:'<b>Luật Air District (BAAQMD 9-4):</b> furnace gas mua mới để thay phải là loại zero-NOx từ <b>1/1/2029</b> (thực tế thường là heat pump). Không bắt thay furnace còn chạy. Ngày 2/12/2026 Air District có báo cáo cập nhật; có đổi gì không thì chưa xác nhận.{due}',
+  rule_due:' Furnace này dự kiến tới hạn khoảng {y}, có thể sau mốc 2029: hỏi giá heat pump luôn.',
+  rule_hp:'Heat pump thay cho furnace gas có rebate ở San José và các city của SVCE: xem <a href="/t617/">T617</a>.',
+  nx_h:'Bước tiếp theo',nx_1:'Thợ báo giá sửa? So với giá thay trước: <a href="/t613/">T613, Sửa hay thay?</a>',
+  nx_2:'Đổi qua heat pump? Xem tiền hỗ trợ còn mở: <a href="/t617/">T617, Tiền hỗ trợ khi đổi máy</a>.',
+  nx_3:'Tìm thợ HVAC có license, so 2–3 báo giá: <a href="/t93/">T93, Tìm contractor</a>.',
+  nx_4:'Lọc gió, kiểm tra máy theo mùa: <a href="/t132/">T132, Lịch bảo trì nhà theo mùa</a>.',
+  mr_h:'Nhiều người hiểu sai:',
+  mr:'"Máy R-22 bị cấm, phải bỏ." Không phải. Máy vẫn chạy và sửa được. Chỉ là R-22 ngưng sản xuất từ 2020, nên mỗi lần nạp gas rất đắt. Máy vừa cũ vừa xì gas thì lúc đó mới tính thay.',
+  mr2:'"Air District bắt thay lò gas năm 2029." Luật 9-4 chỉ áp dụng khi mua furnace mới để thay, từ 1/1/2029. Furnace còn chạy tốt thì cứ xài.',
+  mr3:'"Furnace và dàn nóng bằng tuổi nhau." Nhiều nhà đã thay một món. Mỗi máy có serial riêng: tra từng cái.',
+  tb_t:'Mọi tool thiết bị trong nhà',tb_list:'<ul class="mhl"><li><a href="/t610/"><b>T610</b> Bình nước nóng bao nhiêu tuổi</a><span>Chọn hãng, gõ serial: ra tháng/năm sản xuất, còn bao lâu, giá thay và checklist an toàn.</span></li><li class="here"><a href="/t611/"><b>T611</b> Máy lạnh, máy sưởi bao nhiêu tuổi</a><span>Giải mã serial furnace, AC, heat pump, mini-split; cờ gas lạnh R-22 và quy định mới ở Bay Area.</span></li><li><a href="/t612/"><b>T612</b> Tủ lạnh, máy giặt, máy sấy bao nhiêu tuổi</a><span>Ra ngày sản xuất từ serial, chỗ tìm nhãn từng loại máy, và lưu bảng &quot;nhà tôi&quot;.</span></li><li><a href="/t613/"><b>T613</b> Sửa hay thay?</a><span>Nhập tuổi máy và giá thợ báo: ra SỬA, CÂN NHẮC hay THAY theo quy tắc 50%.</span></li><li><a href="/t614/"><b>T614</b> Cách xài &amp; giữ gìn từng thiết bị</a><span>Hơn 15 thiết bị: xài đúng cách, việc mỗi tháng, mỗi năm, khi nào gọi thợ.</span></li><li><a href="/t615/"><b>T615</b> Khóa nước, gas, điện khi khẩn cấp</a><span>Ngửi mùi gas, bể ống, động đất: làm gì trước, van nằm đâu, gọi ai.</span></li><li><a href="/t616/"><b>T616</b> Máy không chạy: tự kiểm trước khi gọi thợ</a><span>Chọn triệu chứng: vài bước kiểm an toàn, giá thợ ước tính, dấu hiệu phải ngưng.</span></li><li><a href="/t617/"><b>T617</b> Tiền hỗ trợ khi đổi sang máy tiết kiệm điện</a><span>Theo city và thiết bị: chương trình nào còn mở, bao nhiêu tiền, cái nào đã đóng.</span></li><li><a href="/t618/"><b>T618</b> Báo khói &amp; báo CO: đủ theo luật chưa</a><span>Nhập số phòng ngủ, số tầng: cần bao nhiêu alarm, đặt ở đâu, cái nào phải thay.</span></li><li><a href="/t619/"><b>T619</b> Nhà mình có &quot;hạn sử dụng&quot;</a><span>Nhập năm xây: từng món trong nhà còn bao nhiêu năm và cần để dành mỗi tháng bao nhiêu.</span></li></ul>',
+  sms:'Chào Ken, tôi vừa tra tuổi {type} trên tools.kenlamrealty.com/t611: {brand}, sản xuất khoảng {date}, đã {age} năm. Ken giới thiệu giúp thợ HVAC có license được không?',
+  subj:'{type}: {date}, {age} năm',
+  body:'Tên: {n}\nEmail: {e}\nĐiện thoại: {ph}\n\nHãng: {brand}\nLoại: {type}\nSerial: {serial}\nGas lạnh: {refr}\n\nSản xuất khoảng: {date} ({conf})\nTuổi: {age} năm\nTuổi thọ thường gặp: {life}\nCòn lại: {left}\nGiá thay ước tính: {cost}\n\nGửi từ công cụ T611, tools.kenlamrealty.com'},
+ en:{b_email:'Email me the result',b_sms:'Text Ken',b_video:'Watch the 15-sec video',
+  f_title:'Email this result to yourself',f_sub:'Ken will reply with the result and a few trusted local contractors. No spam.',f_name:'Name',f_phone:'Phone (optional)',f_send:'Send',
+  f_ok:"Your email app is open. Press Send to finish. If nothing opened, copy the number below and text Ken.",f_or:'Or text:',f_copy:'Copy',
+  ft_read:'Read more:',ft_lib:'Home appliances',ft_care:'How to use &amp; care for each appliance (T614)',
+  ft_est:'Results are a best guess from the serial, not an official date from the maker. Lifespans and prices are estimates (most prices are national averages; the Bay Area usually runs higher), not quotes. This is not engineering or legal advice. Follow the manufacturer’s manual. For gas or electrical danger, call a licensed pro or PG&amp;E.',
+  ft_src:'Sources (checked 12/13/2026):',ft_upd:'Updated',ft_all:'All tools',lang:'Tiếng Việt',
+  MONTHS:['January','February','March','April','May','June','July','August','September','October','November','December'],
+  c_ok:'Fairly reliable',c_est:'Estimate – confirm with the maker',c_man:'Year you entered',u_y:'yrs',
+  title:'How old is my AC or furnace?',sub:'Pick the brand and type the serial from the label. Get the build year, roughly how long it has left, whether it uses an old refrigerant, and what a replacement costs.',
+  l_brand:'Brand',l_type:'Equipment',ty_furnace:'Furnace',ty_ac:'Air conditioner',l_serial:'Serial number',l_serial_s:'(copy it exactly)',
+  l_refr:'Refrigerant on the label',l_yr:'Know the year?',l_yr_s:'(optional)',ph_yr:'e.g. 2012',where_h:'Where is the serial?',
+  fig_d_a:'Where the label is on a furnace and outdoor unit',fig_m_a:'Where the label is on a mini-split',vid_a:'How-to video',
+  sv_f:'Furnace: label inside the',sv_f2:'lower (blower) door',sv_c:'Outdoor unit: label on',sv_c2:'the side, by the valves',sv_out:'Outside',
+  sv_m1:'Indoor head: label on',sv_m2:'the side or under the cover',sv_m3:'Outdoor unit: right side',
+  cap_d:'Furnace: switch it off before opening the lower door; the label is usually inside the door or on the blower panel. Outdoor unit: the label is on the side where the copper lines connect. The furnace and the outdoor unit have separate serials and can be different ages. If the label prints "MFD", trust that date first.',
+  cap_m:'Mini-split: the indoor head has a label on the side or under the front cover; the outdoor unit has one on the side. Snap a photo and zoom in.',
+  REF:{unk:'Not sure / can’t see',r22:'R-22',r410:'R-410A',a2l:'R-454B or R-32'},
+  BR:{carrier:'Carrier / Bryant / Payne / Day & Night',trane:'Trane / American Standard',lennox:'Lennox / Armstrong',goodman:'Goodman / Amana / Daikin (Goodman-built)',rheem:'Rheem / Ruud',york:'York / Luxaire',coleman:'Coleman',nordyne:'Nordyne / Intertherm / Frigidaire / Gibson / Maytag',mitsubishi:'Mitsubishi (mini-split)',fujitsu:'Fujitsu (mini-split)',other:'Other / not sure'},
+  FMT:{carrier:'First 4 digits are <b>week + year</b>. E.g. 0519E28045 is week 5 of 2019.',
+   trane:'10-character serial (2010 on): first 2 digits <b>year</b>, next 2 <b>week</b>, e.g. 11241KADBB is 2011 week 24. 9-character (2002–2009): first digit is the year, e.g. 81422S41G is 2008. Starts with a letter: 1983–2001.',
+   lennox:'Digits 3 and 4 are the <b>year</b>, the 5th character the <b>month</b> (A is January, no I). E.g. 5205J24862 is Sep 2005.',
+   goodman:'First 4 digits are <b>year + month</b>. E.g. 1609A12345 is Sep 2016. Older pre-Goodman Amana letter codes aren’t decoded.',
+   rheem:'One letter, then 2 digits <b>week</b> and 2 digits <b>year</b>. E.g. W421724596 is week 42 of 2017. If the plate prints "MFD", trust that.',
+   york:'Oct 2004 on: letter, digit, letter, digit. The 2nd and 4th characters are the <b>year</b>, the 3rd the month. E.g. N0D6653823 is Apr 2006. 1971–2004: 2nd letter month, 3rd letter year (repeats every 21 years).',
+   coleman:'Usually read like York, but one source says Coleman uses year + week. Treat the result as an estimate.',
+   nordyne:'Skip the first 3 characters. The next 2 digits are the <b>year</b>, then 2 digits <b>month</b>. E.g. GBB030708229 is Jul 2003. A Rheem-style format also exists.',
+   mitsubishi:'1st digit is the <b>last digit of the year</b>, 2nd character the month (1–9, X Oct, Y Nov, Z Dec). Mitsubishi’s fiscal year runs April to March. No decade.',
+   fujitsu:'Fujitsu doesn’t publish a date code.',
+   other:'No decoder for this brand yet. Look for a printed date (MFD, MFG DATE) and type the year in "Know the year?".'},
+  rK:'Made around',rKm:'Year you entered',age:'Age: <b>{a}</b> yrs',ageMin:'Age: at least <b>{a}</b> yrs',sample:'Showing a sample serial. Replace it with the one on your unit.',
+  alt:'This brand’s year code repeats every {c} years, so it could also be <b>{alts}</b>. Use the refrigerant on the label (R-22 means old), the efficiency label or permits to choose:',
+  useY:'Use {y}',wk:'The serial gives week {w} of {y}; the month is an approximate conversion.',
+  mUnsure:'York’s month list has 13 letters for 12 months, so the month is uncertain. The year comes from digits and is more reliable.',
+  est:'Sources don’t agree on this brand’s serial rule. Check the label for a printed date, or call the maker with the model + serial.',
+  troOld:'A serial starting with a letter is the 1983–2001 format. Sources disagree on the year-letter table, so the tool won’t guess an exact year. Since about 1987 Trane prints the date on the label: check there first.',
+  mitNote:'Mitsubishi only encodes the last digit of the year; January–March belong to the previous fiscal year.',
+  M_nomatch:'This serial doesn’t match the {b} pattern. Re-type it carefully (0 vs O), or look for a printed date (MFD, MFG DATE).',
+  M_short:'Trane serials have 9 or 10 characters. Type the whole thing.',
+  M_other:'Pick a brand to decode. Brand not listed? Look for a printed date, or call the maker with the model + serial, then type the year in "Know the year?".',
+  M_nodate:'Fujitsu doesn’t publish a serial date code. Look for a printed date, use Fujitsu’s warranty lookup, or call Fujitsu Service at (866) 952-8324 with the model + serial.',
+  M_unverified:'This year letter is outside the checked table. Check the label or call the maker.',
+  M_empty:'Type the serial, or the year if you know it.',M_yr:'The year must be between 1960 and this year.',
+  TY:{furnace:'furnace',ac:'air conditioner',hp:'heat pump',mini:'mini-split'},
+  li_life:'Typical lifespan',li_left:'Left (to the high end)',li_due:'Expected end of life',li_dueP:'Reached end of life',li_cost:'Estimated replacement',
+  lf:{furnace:'15–25 yrs (InterNACHI)',ac:'7–15 yrs (InterNACHI; condenser 8–20)',hp:'10–15 yrs (InterNACHI)',mini:'10–15 yrs (Carrier; up to about 20 with good care)'},
+  left:'about {n} yrs',over:'{n} yrs past',due:'around {y}',
+  cn:{furnace:'not counting new ducts or gas line',ac:'plus about $1,500 labor and a $250–$400 permit per Angi',hp:'ducted',mini:'depends on the number of zones; no per-zone price published'},
+  cost_n:'national figure',
+  S:{g:['Green: still young','Change filters on time and book a yearly tune-up.'],y:['Yellow: in the typical lifespan window','Start saving and get 2–3 quotes before it fails mid-season.'],r:['Red: past the typical lifespan','Plan the replacement. Big repairs at this age rarely pay off; compare in T613.']},
+  ref_r22:'<b>R-22 refrigerant:</b> US production and import ended 1/1/2020. The system may keep running and be serviced, but only with recovered or pre-2020 stock, so recharges are usually expensive. Venting it is illegal (EPA).',
+  ref_old:'This unit is getting old: check the refrigerant line on the label. If it says R-22, recharges will be costly because US production ended 1/1/2020.',
+  ref_new:'<b>New systems in California:</b> since 1/1/2025 CARB bans new AC and heat pump systems using refrigerants with GWP of 750 or more; new installs typically use R-454B or R-32 (estimate). EPA (5/2026) allows pre-2025 R-410A equipment to be installed until stock runs out, but whether that applies in California is not confirmed: ask the contractor and the permit office.',
+  ref_a2l:'R-454B / R-32 are the newer (A2L) refrigerants. Technicians need the right tools and training: ask before hiring.',
+  rule_f:'<b>Air District rule (BAAQMD 9-4):</b> a new gas furnace bought as a replacement must be zero-NOx from <b>1/1/2029</b> (in practice usually a heat pump). Working furnaces don’t have to be replaced. The Air District gave an update on 12/2/2026; any change is not confirmed.{due}',
+  rule_due:' This furnace is expected to reach end of life around {y}, possibly after 2029: get a heat pump quote too.',
+  rule_hp:'Heat pumps replacing a gas furnace earn rebates in San José and SVCE cities: see <a href="/t617/">T617</a>.',
+  nx_h:'Next steps',nx_1:'Got a repair quote? Compare it with replacing: <a href="/t613/">T613, Repair or replace?</a>',
+  nx_2:'Switching to a heat pump? See which rebates are open: <a href="/t617/">T617, Rebates</a>.',
+  nx_3:'Find a licensed HVAC contractor and compare 2–3 bids: <a href="/t93/">T93, Find a contractor</a>.',
+  nx_4:'Filters and seasonal tune-ups: <a href="/t132/">T132, Seasonal home maintenance</a>.',
+  mr_h:'A common misunderstanding:',
+  mr:'"R-22 systems are banned and must go." They aren’t. They can run and be repaired. R-22 just hasn’t been made since 2020, so each recharge is expensive. When an old unit also leaks, that is the time to replace.',
+  mr2:'"The Air District makes you replace your gas furnace in 2029." Rule 9-4 only applies when you buy a replacement furnace, from 1/1/2029. If yours works, keep using it.',
+  mr3:'"The furnace and the outdoor unit are the same age." Many homes have replaced one of them. Each has its own serial: check both.',
+  tb_t:'All home appliance tools',tb_list:'<ul class="mhl"><li><a href="/t610/"><b>T610</b> How old is my water heater?</a><span>Pick the brand and type the serial to see the build date, years left, replacement cost and a safety checklist.</span></li><li class="here"><a href="/t611/"><b>T611</b> How old is my AC or furnace?</a><span>Decode furnace, AC, heat pump and mini-split serials, with R-22 flags and new Bay Area rules.</span></li><li><a href="/t612/"><b>T612</b> How old are my appliances?</a><span>Get the build date from the serial, where each label hides, and save a &quot;my home&quot; list.</span></li><li><a href="/t613/"><b>T613</b> Repair or replace?</a><span>Enter the age and the repair quote to get REPAIR, THINK or REPLACE using the 50% rule.</span></li><li><a href="/t614/"><b>T614</b> How to use &amp; care for each appliance</a><span>15+ appliances: correct use, monthly and yearly care, and when to call a pro.</span></li><li><a href="/t615/"><b>T615</b> Emergency shutoffs: water, gas, power</a><span>Gas smell, burst pipe, earthquake: what to do first, where the valves are, who to call.</span></li><li><a href="/t616/"><b>T616</b> Appliance not working? Check this first</a><span>Pick the symptom: a few safe checks, a rough service cost and the signs to stop.</span></li><li><a href="/t617/"><b>T617</b> Rebates for heat pumps &amp; efficient appliances</a><span>By city and appliance: which programs are open, how much they pay, which have closed.</span></li><li><a href="/t618/"><b>T618</b> Smoke &amp; CO alarms: up to code?</a><span>Enter bedrooms and stories: how many alarms, where they go, which ones to replace.</span></li><li><a href="/t619/"><b>T619</b> Your home’s expiration dates</a><span>Enter the year built: years left on each part of the house and what to save each month.</span></li></ul>',
+  sms:'Hi Ken, I checked my {type} on tools.kenlamrealty.com/t611: {brand}, made around {date}, {age} years old. Could you recommend a licensed HVAC contractor?',
+  subj:'{type}: {date}, {age} yrs',
+  body:'Name: {n}\nEmail: {e}\nPhone: {ph}\n\nBrand: {brand}\nType: {type}\nSerial: {serial}\nRefrigerant: {refr}\n\nMade around: {date} ({conf})\nAge: {age} yrs\nTypical lifespan: {life}\nLeft: {left}\nEstimated replacement: {cost}\n\nSent from tool T611, tools.kenlamrealty.com'}
+};
+let lang='en';
+lang='vi'; try{ if(localStorage.getItem('kl_lang')==='en') lang='en'; }catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const strip=s=>String(s).replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&nbsp;/g,' ');
+function load(k,def){try{return JSON.parse(localStorage.getItem(k)||'null')||def;}catch(e){return def;}}
+function save(k,o){try{localStorage.setItem(k,JSON.stringify(o));}catch(e){}}
+const fmt$=n=>'$'+Math.round(n).toLocaleString('en-US');
+function fill(s,v){return String(s).replace(/\{(\w+)\}/g,(m,k)=>(v[k]!==undefined&&v[k]!==null)?v[k]:m);}
+function dateTxt(y,m){const L=I18N[lang]; if(!m) return String(y); return lang==='vi'?('tháng '+m+'/'+y):L.MONTHS[m-1]+' '+y;}
+function dateBig(y,m){if(!m) return String(y); return lang==='vi'?(String(m).padStart(2,'0')+'/'+y):I18N.en.MONTHS[m-1].slice(0,3)+' '+y;}
+function ageOf(y,m){const mm=(nowY()*12+nowM())-(y*12+(m||7)); return Math.max(0,mm/12);}
+function ageTxt(a){return a<1?(lang==='vi'?'dưới 1':'under 1'):String(Math.floor(a));}
+/* thanh màu: xanh < lo ≤ vàng < hi ≤ đỏ */
+function lifeStat(age,lo,hi){return age<lo?'g':age<hi?'y':'r';}
+function lifeBar(age,lo,hi){const max=Math.max(hi*1.4,age+1), p=v=>Math.min(100,v/max*100);
+  return '<div class="lbar" aria-hidden="true"><i class="lg" style="width:'+p(lo)+'%"></i><i class="ly" style="width:'+(p(hi)-p(lo))+'%"></i><i class="lr" style="width:'+(100-p(hi))+'%"></i><span class="mk" style="left:'+p(age)+'%"></span></div>'
+   +'<div class="lscale"><span>0</span><span>'+lo+'</span><span>'+hi+'</span><span>'+Math.round(max)+'+</span></div>';}
+function srcLine(){const L=I18N[lang]; $('srcLine').innerHTML='<span>'+esc(L.ft_src)+'</span> '+SRC.map(s=>'<a href="'+esc(s[1])+'" target="_blank" rel="noopener">'+esc(s[0])+'</a>').join(' · ');}
+function applyLangBase(){
+  const d=I18N[lang];
+  document.querySelectorAll('[data-i]').forEach(el=>{const k=el.getAttribute('data-i'); if(typeof d[k]==='string') el.innerHTML=d[k];});
+  document.querySelectorAll('[data-ip]').forEach(el=>{const k=el.getAttribute('data-ip'); if(typeof d[k]==='string') el.setAttribute('placeholder',d[k]);});
+  document.querySelectorAll('[data-ia]').forEach(el=>{const k=el.getAttribute('data-ia'); if(typeof d[k]==='string') el.setAttribute('aria-label',d[k]);});
+  $('langBtn').textContent=d.lang; document.documentElement.lang=lang; srcLine();
+}
+function wireCommon(){
+  $('langBtn').onclick=()=>{lang=lang==='vi'?'en':'vi'; try{localStorage.setItem('kl_lang',lang)}catch(e){} applyLang();};
+  $('emailBtn').onclick=()=>{$('form').classList.toggle('open'); if($('form').classList.contains('open')) $('fname').focus();};
+  $('sendBtn').onclick=()=>{
+    const d=I18N[lang], n=$('fname').value.trim()||'—', e=$('femail').value.trim()||'—', ph=$('fphone').value.trim()||'—';
+    const v=Object.assign({},last,{n,e,ph});
+    /* LEAD → FUB: email tới ken@kenlamrealty.com (FUB Lead Email Parsing), như các tool khác */
+    const href='mailto:ken@kenlamrealty.com?subject='+encodeURIComponent(fill(d.subj,v))+'&body='+encodeURIComponent(fill(d.body,v));
+    const a=document.createElement('a'); a.href=href; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove();
+    $('sent').hidden=false;
+  };
+  $('copyBtn').onclick=async()=>{ try{ await navigator.clipboard.writeText('4086662825'); $('copyBtn').textContent='✓'; }catch(e){ const r=document.createRange(); r.selectNodeContents($('copyBtn').previousElementSibling); const s=getSelection(); s.removeAllRanges(); s.addRange(r);} };
+}
+function setSms(txt){$('smsBtn').href='sms:4086662825?&body='+encodeURIComponent(txt);}
+
+let S=load('kl_t611',null)||{brand:SAMPLE.brand,serial:SAMPLE.serial,type:'ac',refr:'unk',yr:'',pick:null};
+let last={};
+function decode(){
+  const yr=String(S.yr||'').trim();
+  if(yr){const y=parseInt(yr,10); if(!(y>=1960&&y<=nowY())) return NO('yr'); return R(y,null,{conf:'man',fmt:'MAN'});}
+  if(S.brand==='fujitsu') return NO('nodate');
+  if(!String(S.serial||'').trim()) return NO(S.brand==='other'?'other':'empty');
+  const r=DEC_HVAC[S.brand](S.serial);
+  if(!r.ok&&r.why==='trane_old') return R(2001,null,{conf:'est',range:[1983,2001],fmt:'TOLD'});
+  return r;
+}
+function calc(){
+  const L=I18N[lang]; let r=decode(); const mini=S.type==='mini';
+  $('fmtHint').innerHTML=L.FMT[S.brand]||'';
+  $('figDuct').style.display=mini?'none':''; $('figMini').style.display=mini?'':'none'; $('figCap').innerHTML=mini?L.cap_m:L.cap_d;
+  $('refField').style.opacity=S.type==='furnace'?.5:1; $('refr').disabled=S.type==='furnace';
+  if(r.ok&&S.pick&&r.alts&&r.alts.includes(S.pick)){const ys=[r.y].concat(r.alts); r=Object.assign({},r,{y:S.pick,alts:ys.filter(v=>v!==S.pick)});}
+  const msg=$('rMsg'), alt=$('rAlt'), refN=$('rRef'), rule=$('rRule');
+  const refTxt=a=>{ if(S.type==='furnace') return ''; if(S.refr==='r22') return L.ref_r22; let t=L.ref_new; if(S.refr==='a2l') t=L.ref_a2l+' '+t;
+    if(S.refr==='unk'&&a!==null&&a>=OLD_WARN) t=L.ref_old+'<br>'+t; return t;};
+  if(!r.ok){
+    $('rK').textContent=L.rK; $('rDate').textContent='—'; $('rAge').innerHTML=''; alt.hidden=true;
+    msg.classList.remove('hide'); msg.innerHTML=fill(L['M_'+r.why]||L.M_nomatch,{b:esc(L.BR[S.brand])});
+    $('rLife').innerHTML=''; $('rStat').hidden=true; $('rLines').innerHTML='';
+    const rt=refTxt(null); refN.classList.toggle('hide',!rt); refN.innerHTML=rt; rule.classList.add('hide');
+    last={brand:L.BR[S.brand],type:L.TY[S.type],serial:S.serial||'—',refr:L.REF[S.refr],date:'—',conf:'—',age:'—',life:'—',left:'—',cost:'—'};
+    setSms(fill(L.sms,last)); save('kl_t611',S); return;
+  }
+  const a=r.range?(nowY()-r.range[1]):ageOf(r.y,r.m), [lo,hi]=LIFE[S.type], st=lifeStat(a,lo,hi), cf=r.conf;
+  $('rK').textContent=r.conf==='man'?L.rKm:L.rK; $('rDate').textContent=r.range?(r.range[0]+'–'+r.range[1]):dateBig(r.y,r.m);
+  $('rAge').innerHTML=fill(r.range?L.ageMin:L.age,{a:ageTxt(a)})+' <span class="chip '+cf+'">'+esc(L['c_'+cf])+'</span>';
+  const notes=[]; if(S.serial===SAMPLE.serial&&S.brand===SAMPLE.brand&&r.conf!=='man') notes.push(L.sample);
+  if(r.range) notes.push(L.troOld); if(r.w) notes.push(fill(L.wk,{w:r.w,y:r.y})); if(r.monthUnsure) notes.push(L.mUnsure);
+  if(r.fmt==='MI') notes.push(L.mitNote); if(r.conf==='est'&&!r.range) notes.push(L.est);
+  msg.classList.toggle('hide',!notes.length); msg.innerHTML=notes.join('<br>');
+  if(r.alts&&r.alts.length){alt.hidden=false; const ys=[r.y].concat(r.alts).sort((x,y)=>y-x);
+    alt.innerHTML=fill(L.alt,{c:r.cycle||20,alts:r.alts.join(', ')})+'<div class="tog" style="margin-top:8px">'+ys.map(y=>'<button type="button" data-y="'+y+'" aria-pressed="'+(y===r.y)+'">'+esc(fill(L.useY,{y:y}))+'</button>').join('')+'</div>';}
+  else alt.hidden=true;
+  $('rLife').innerHTML=lifeBar(a,lo,hi);
+  const sv=L.S[st]; $('rStat').hidden=false; $('rStat').className='stat '+st; $('rStat').innerHTML=sv[0]+'<span>'+sv[1]+'</span>';
+  const left=hi-Math.floor(a), leftTxt=left>0?fill(L.left,{n:left}):fill(L.over,{n:-left||0}), dueY=r.y+hi;
+  const c=COST[S.type], costTxt=fmt$(c[0])+'–'+fmt$(c[1]);
+  $('rLines').innerHTML='<div class="line"><span class="n">'+L.li_life+' ('+esc(L.TY[S.type])+')</span><span class="a">'+esc(L.lf[S.type].split(' (')[0])+'</span></div>'
+   +'<div class="line"><span class="n">'+L.li_left+'</span><span class="a">'+esc(leftTxt)+'</span></div>'
+   +'<div class="line"><span class="n">'+(dueY<=nowY()?L.li_dueP:L.li_due)+'</span><span class="a">'+esc(fill(L.due,{y:dueY}))+'</span></div>'
+   +'<div class="line"><span class="n">'+L.li_cost+' <small>('+esc(L.cost_n)+'; '+esc(L.cn[S.type])+')</small></span><span class="a">'+esc(costTxt)+'</span></div>'
+   +'<div class="line"><span class="n" style="font-size:13px">'+esc(L.lf[S.type])+'</span><span class="a"></span></div>';
+  const rt=refTxt(a); refN.classList.toggle('hide',!rt); refN.innerHTML=rt;
+  let ru=''; if(S.type==='furnace') ru=fill(L.rule_f,{due:dueY>=ZERO_NOX_FURNACE?fill(L.rule_due,{y:dueY}):''}); else if(S.type==='hp') ru=L.rule_hp;
+  rule.classList.toggle('hide',!ru); rule.innerHTML=ru;
+  last={brand:L.BR[S.brand],type:L.TY[S.type],serial:S.serial||'—',refr:L.REF[S.refr],date:r.range?(r.range[0]+'–'+r.range[1]):dateTxt(r.y,r.m),conf:L['c_'+cf],age:ageTxt(a),life:L.lf[S.type],left:leftTxt,cost:costTxt};
+  setSms(fill(L.sms,last)); save('kl_t611',S);
+}
+function fillSelects(){const L=I18N[lang];
+  $('brand').innerHTML=Object.keys(L.BR).map(k=>'<option value="'+k+'"'+(k===S.brand?' selected':'')+'>'+esc(L.BR[k])+'</option>').join('');
+  $('refr').innerHTML=Object.keys(L.REF).map(k=>'<option value="'+k+'"'+(k===S.refr?' selected':'')+'>'+esc(L.REF[k])+'</option>').join('');}
+function syncType(){document.querySelectorAll('#typeTog button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===S.type)));}
+function applyLang(){applyLangBase(); fillSelects(); calc();}
+$('serial').value=S.serial||''; $('yr').value=S.yr||''; syncType();
+$('serial').addEventListener('input',()=>{S.serial=$('serial').value; S.pick=null; calc();});
+$('yr').addEventListener('input',()=>{S.yr=$('yr').value; calc();});
+['change','input'].forEach(ev=>{$('brand').addEventListener(ev,()=>{S.brand=$('brand').value; S.pick=null; if(['mitsubishi','fujitsu'].includes(S.brand)&&S.type!=='mini'){S.type='mini';syncType();} calc();});
+  $('refr').addEventListener(ev,()=>{S.refr=$('refr').value; calc();});});
+$('typeTog').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return; S.type=b.dataset.v; syncType(); calc();});
+$('rAlt').addEventListener('click',e=>{const b=e.target.closest('button[data-y]'); if(!b)return; S.pick=+b.dataset.y; calc();});
+wireCommon(); applyLang();
+</script>
+<script>
+(function(){var a=document.getElementById('klBack'),b=document.getElementById('langBtn');if(!a)return;
+function u(){var en=b&&b.textContent.trim()==='Tiếng Việt';a.textContent=en?'← All tools':'← Tất cả công cụ';}
+u();if(b)b.addEventListener('click',function(){setTimeout(u,0)});})();
+</script>
+</body>
+</html>
